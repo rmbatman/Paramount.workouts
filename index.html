@@ -326,6 +326,7 @@ select.eqsel:focus{outline:2px solid var(--brass);outline-offset:-1px}
   font-size:13px;line-height:1.45;color:var(--warn);margin:5px 0 0 22px;
   padding-left:8px;border-left:2px solid var(--warn);
 }
+.libmine{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--pine);margin-top:4px}
 .libcare{color:var(--warn);font-size:13px;line-height:1.45;margin-top:5px}
 .demorow{display:flex;gap:14px;align-items:baseline;margin-top:7px}
 .demolink{
@@ -666,6 +667,33 @@ select.eqsel:focus{outline:2px solid var(--brass);outline-offset:-1px}
 .badge .bp{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--steel);margin-top:5px}
 .badge .track{height:4px;background:#E3E5E0;border-radius:2px;margin-top:4px;overflow:hidden}
 .badge .track i{display:block;height:100%;background:var(--brass);border-radius:2px}
+.spark{width:100%;height:76px;display:block}
+.spline{fill:none;stroke:var(--pine);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.spline.good{stroke:var(--pine)}
+.spline.warn{stroke:var(--warn)}
+.spdot{fill:var(--brass)}
+.bodycard{background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:11px 12px;margin-bottom:8px}
+.bodytop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.bodyname{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--pine)}
+.bodynow{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink)}
+.bodynow em{font-style:normal;color:var(--steel);font-size:10.5px;margin-left:5px}
+.bodyfoot{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.04em;
+  color:var(--steel);margin-top:2px}
+.bodyfoot b{color:var(--pine);font-weight:600}
+.bodyfoot b.warn{color:var(--warn)}
+.coachgrid{display:flex;align-items:flex-end;gap:3px;height:70px;border-bottom:1px solid var(--rule);margin-top:6px}
+.coachcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;height:100%}
+.coachseg{border-radius:1px}
+.coachseg.t{background:var(--brass)}
+.coachseg.s{background:var(--pine)}
+.progview{display:flex;margin-bottom:14px}
+.progview button{
+  flex:1;background:var(--paper);border:1px solid var(--rule);color:var(--steel);cursor:pointer;
+  font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:15px;letter-spacing:.1em;
+  text-transform:uppercase;padding:11px 2px;
+}
+.progview button[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:#fff}
 .libgroup{margin-bottom:16px}
 .libhead{
   font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;letter-spacing:.1em;
@@ -673,6 +701,38 @@ select.eqsel:focus{outline:2px solid var(--brass);outline-offset:-1px}
   padding-bottom:5px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline;
 }
 .libhead span{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--steel);font-weight:400}
+.libmus em{display:block;font-size:9px;color:#9AA09A;font-style:normal;margin-top:1px}
+.libmus .never{color:#B4B9B3}
+.libtag.mine{background:var(--pine)}
+.editbtn{
+  appearance:none;border:1px solid var(--rule);background:#fff;color:var(--pine);border-radius:2px;
+  font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  padding:6px 9px;cursor:pointer;
+}
+.editbtn:hover{border-color:var(--brass);color:var(--brass)}
+.exeditor{background:#EFF1EE;border:1px solid var(--rule);border-radius:2px;padding:10px;margin-top:8px}
+.edlbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--steel);margin:0 0 5px}
+.edrow{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.edchip{
+  appearance:none;border:1px solid var(--rule);background:#fff;color:var(--steel);border-radius:2px;
+  font-family:'Barlow',sans-serif;font-size:12px;padding:6px 8px;cursor:pointer;line-height:1.1;
+}
+.edchip.on{background:var(--pine);border-color:var(--pine);color:#fff}
+.edfoot{font-size:12px;color:var(--steel);line-height:1.4}
+.edreset{
+  appearance:none;border:0;background:transparent;color:var(--warn);cursor:pointer;padding:0;
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  border-bottom:1px solid var(--warn);
+}
+.kitblock{margin-top:10px}
+.kithead{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--steel);margin-bottom:4px}
+.kitrow{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--rule)}
+.kitname{flex:0 0 92px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px;
+  letter-spacing:.04em;text-transform:uppercase}
+.kitbest{flex:1;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--pine);font-weight:600}
+.kitwhen{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--steel)}
 .libblurb{font-size:13px;line-height:1.45;color:var(--steel);margin:0 0 6px}
 .libtable{width:100%;border-collapse:collapse;table-layout:fixed}
 .libtable th{
@@ -933,7 +993,6 @@ select.picker{
     <button class="tab" role="tab" data-tab="history" aria-selected="false">History</button>
     <button class="tab" role="tab" data-tab="progress" aria-selected="false">Progress</button>
     <button class="tab" role="tab" data-tab="plan" aria-selected="false">Plan</button>
-    <button class="tab" role="tab" data-tab="lib" aria-selected="false">Exercises</button>
   </nav>
   <main id="view"></main>
 </div>
@@ -958,6 +1017,8 @@ var pasteOpen = false;
 var openForm = '';
 var backupOpen = false;
 var libOpen = '';
+var libEdit = '';
+var progView = 'trends';
 var planWeek = 0;
 var shareOpen = false;
 var shareDays = 14;
@@ -1010,13 +1071,26 @@ var PLANS = [
 /* ============ helpers ============ */
 function pad(n){ return (n<10?'0':'')+n; }
 function todayKey(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
-function parseKey(k){ var p=k.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
-function shiftKey(k,days){ var d=parseKey(k); d.setDate(d.getDate()+days);
+function isKey(k){ return typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k); }
+function parseKey(k){
+  if(!isKey(k)) return new Date(NaN);
+  var p = k.split('-');
+  return new Date(+p[0], +p[1]-1, +p[2]);
+}
+function shiftKey(k,days){ var d=parseKey(isKey(k)?k:todayKey()); d.setDate(d.getDate()+days);
   return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 var DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function fmtLong(k){ var d=parseKey(k); return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear(); }
-function fmtShort(k){ var d=parseKey(k); return DOW[d.getDay()].slice(0,3).toUpperCase()+' '+pad(d.getDate())+' '+MON[d.getMonth()].toUpperCase(); }
+function fmtLong(k){
+  var d=parseKey(k);
+  if(isNaN(d.getTime())) return '\u2014';
+  return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
+}
+function fmtShort(k){
+  var d=parseKey(k);
+  if(isNaN(d.getTime())) return '\u2014';
+  return DOW[d.getDay()].slice(0,3).toUpperCase()+' '+pad(d.getDate())+' '+MON[d.getMonth()].toUpperCase();
+}
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function uid(){ return 'x'+Math.random().toString(36).slice(2,9); }
@@ -1048,8 +1122,9 @@ function guessKind(name){
   return 'lift';
 }
 function session(k){
-  if(!state.sessions[k]) state.sessions[k] = { type:'', notes:'', items:[] };
-  return state.sessions[k];
+  var key = isKey(k) ? k : todayKey();
+  if(!state.sessions[key]) state.sessions[key] = { type:'', notes:'', items:[] };
+  return state.sessions[key];
 }
 /* Cardio is logged in segments: 10 min at 9.5% and 2.5 mph, then 2 min at 3% and 4 mph.
    Older entries with a single minutes/incline/speed are read as one segment. */
@@ -1071,6 +1146,48 @@ function cardioSummary(it){
   return segs.map(function(g){ return segLabel(it.name, g); }).join('  \u2192  ');
 }
 
+/* Every number typed on a phone goes through here. A stray digit used to be
+   permanent: 999999 reps or a 1e9 load would set a personal record that then
+   fed every future prescription for that movement, and a minus sign made the
+   volume chart negative. Out-of-range input is pulled back to the edge of what
+   is physically possible rather than stored. */
+var LIMITS = {
+  reps:   { min:0, max:500   },   /* reps, lengths, metres, steps */
+  sec:    { min:0, max:3600  },   /* a one-hour hold is already generous */
+  load:   { min:0, max:2000  },   /* lb, per side if it is a per-side entry */
+  m:      { min:0, max:600   },   /* minutes on a machine */
+  i:      { min:0, max:40    },   /* incline % */
+  s:      { min:0, max:25    },   /* mph */
+  lvl:    { min:0, max:30    },   /* stairmaster / bike level */
+  spm:    { min:0, max:400   },   /* steps or strokes per minute */
+  dist:   { min:0, max:50000 },   /* metres rowed */
+  rpm:    { min:0, max:250   },
+  /* recovery and body measurements: a typo here skews the trend charts for weeks */
+  ready:  { min:0, max:100   },
+  rhr:    { min:25, max:200  },
+  hr:     { min:25, max:230  },
+  bw:     { min:50, max:600  },
+  waist:  { min:15, max:100  },
+  hips:   { min:15, max:100  },
+  generic:{ min:0, max:10000 }
+};
+function clampNum(kind, raw){
+  if(raw === '' || raw === null || raw === undefined) return null;
+  var n = parseFloat(raw);
+  if(!isFinite(n)) return null;
+  var L = LIMITS[kind] || LIMITS.generic;
+  if(n < L.min) n = L.min;
+  if(n > L.max) n = L.max;
+  return Math.round(n * 100) / 100;
+}
+/* writes the clamped value back into the box so she can see what was accepted */
+function clampField(el, kind, fallback){
+  var v = clampNum(kind, el.value);
+  if(v === null) return (fallback === undefined ? null : fallback);
+  if(String(v) !== String(el.value).trim()) el.value = v;
+  return v;
+}
+
 function loadAt(it, i){
   if(it.loads && it.loads[i]!==undefined && it.loads[i]!==null) return +it.loads[i]||0;
   return +it.weight||0;
@@ -1082,6 +1199,39 @@ function topLoad(it){
   var m=0; (it.sets||[]).forEach(function(_,i){ m=Math.max(m, loadAt(it,i)); }); return m;
 }
 function migrate(){
+  /* an earlier build could create a session under a bad key; drop those */
+  Object.keys(state.sessions||{}).forEach(function(k){
+    if(!isKey(k)) delete state.sessions[k];
+  });
+  /* an imported or hand-edited file can carry impossible numbers. One 999999
+     would become a permanent record and skew every prescription after it. */
+  Object.keys(state.sessions||{}).forEach(function(k){
+    var s = state.sessions[k];
+    ['ready','rhr','hr','bw','waist','hips'].forEach(function(f){
+      if(s[f] === '' || s[f] === null || s[f] === undefined) return;
+      var c = clampNum(f, s[f]);
+      s[f] = (c === null ? '' : c);
+    });
+    (s.items||[]).forEach(function(it){
+      var unit = (it.kind === 'cardio') ? null : (unitOf(it) === 'sec' ? 'sec' : 'reps');
+      if(unit && Array.isArray(it.sets)){
+        it.sets = it.sets.map(function(r){
+          return (r === null || r === '' || r === undefined) ? r : clampNum(unit, r);
+        });
+      }
+      if(Array.isArray(it.loads)){
+        it.loads = it.loads.map(function(l){ return clampNum('load', l) || 0; });
+      }
+      if(it.weight !== undefined && it.weight !== '') it.weight = clampNum('load', it.weight) || 0;
+      (it.segs||[]).forEach(function(g){
+        Object.keys(g).forEach(function(f){
+          if(f === 'split') return;
+          var c = clampNum(f, g[f]);
+          g[f] = (c === null ? 0 : c);
+        });
+      });
+    });
+  });
   Object.keys(state.sessions||{}).forEach(function(k){
     (state.sessions[k].items||[]).forEach(function(it){
       if(it.kind==='cardio'||it.kind==='prep'||it.kind==='cool') return;
@@ -1098,9 +1248,10 @@ function sessionStats(s){
   var sets=0, reps=0, vol=0;
   (s.items||[]).forEach(function(it){
     if(it.kind==='cardio'||it.kind==='prep'||it.kind==='cool') return;
+    var asReps = countsAsReps(it);
     (it.sets||[]).forEach(function(r, i){
       if(+r > 0) sets++;                    // only count sets actually performed
-      if(it.kind==='hold') return;
+      if(!asReps) return;                   // carries, holds and distances are not reps
       reps += (+r||0); vol += (+r||0) * loadTotal(it, i);
     });
   });
@@ -1184,6 +1335,37 @@ function pushSnap(raw, label){
   snaps.unshift({ t:Date.now(), label:label||'', raw:raw });
   snaps = snaps.slice(0,5);
   sset(SNAPKEY, JSON.stringify(snaps)).catch(function(){});
+}
+
+/* Both restore routes come through here. Replacing the log is the one action in
+   this app that can lose work, so it always snapshots first, and it asks before
+   swapping a fuller log for a thinner one — pasting half a backup used to
+   overwrite everything with no way back. */
+function applyRestore(incoming, label){
+  if(!incoming || !incoming.sessions) return { ok:false, why:'shape' };
+  var have = Object.keys(state.sessions || {}).filter(function(k){
+    return (state.sessions[k].items||[]).length; }).length;
+  var coming = Object.keys(incoming.sessions).filter(function(k){
+    return (incoming.sessions[k].items||[]).length; }).length;
+  if(have && coming < have){
+    var msg = 'This backup has ' + coming + ' logged session'+(coming===1?'':'s')
+      + ', but you currently have ' + have + '.\n\nRestoring will replace what is here. Continue?';
+    var go = true;
+    try { go = window.confirm(msg); } catch(e){ go = true; }
+    if(!go) return { ok:false, why:'cancelled' };
+  }
+  pushSnap(JSON.stringify(state), label || 'before restore');
+  state = incoming;
+  state.seeded = true;
+  migrate();
+  pending = true; flush();
+  pickDate(); tab = 'log';
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.setAttribute('aria-selected', t.dataset.tab === 'log');
+  });
+  render();
+  try { window.scrollTo(0,0); } catch(e){}
+  return { ok:true, from:have, to:coming };
 }
 
 function load(){
@@ -1349,61 +1531,20 @@ var MOVE_CARE = {
   st_twist:'Gentle range only. A twist you have to force is not doing your discs any favours.'
 };
 
-function moveKey(name){
-  var n = (name||'').toLowerCase();
-  /* warm-up drills and stretches first — they share words with the lifts */
-  if(/light set of your first exercise/.test(n)) return 'walk';
-  if(/pull-apart|pull apart/.test(n)) return 'wu_pullapart';
-  if(/arm circle/.test(n)) return 'wu_armcircle';
-  if(/shoulder roll/.test(n)) return 'wu_shoulderroll';
-  if(/cross-body|cross body/.test(n)) return 'st_crossbody';
-  if(/turn away for the biceps|biceps wall/.test(n)) return 'st_bicepwall';
-  if(/wall or incline push|incline push-up|wall push/.test(n)) return 'wu_wallpress';
-  if(/glute bridge|bridge/.test(n)) return 'wu_bridge';
-  if(/cat-cow|cat cow/.test(n)) return 'wu_catcow';
-  if(/leg swing|hip circle|ankle circle/.test(n)) return 'wu_legswing';
-  if(/child/.test(n)) return 'st_child';
-  if(/doorway|chest stretch|clasped behind/.test(n)) return 'st_chest';
-  if(/hamstring stretch|lying hamstring/.test(n)) return 'st_ham';
-  if(/quad stretch|hip flexor/.test(n)) return 'st_quad';
-  if(/calf stretch|heel drop/.test(n)) return 'st_calf';
-  if(/figure-four|figure four|glute stretch/.test(n)) return 'st_glute';
-  if(/triceps stretch|overhead reach|overhead triceps/.test(n)) return 'st_tri';
-  if(/spinal twist|seated twist|twist/.test(n)) return 'st_twist';
-  if(/knees to chest/.test(n)) return 'st_knees';
-  if(/rollout|ab wheel/.test(n)) return 'rollout';
-  if(/bear /.test(n)) return 'plank';
-  if(/carry|waiter walk/.test(n)) return 'plank';
-  if(/plank/.test(n)) return 'plank';
-  if(/leg raise|flutter|dead bug|bird dog|pallof|sit ?up|crunch|hollow|butterfly tap|figure ?8|dumbbell pass/.test(n)) return 'core';
-  if(/split|lunge|bulgarian/.test(n)) return 'lunge';
-  if(/calf/.test(n)) return 'calf';
-  if(/leg curl|hamstring curl/.test(n)) return 'legcurl';
-  if(/leg extension|knee extension/.test(n)) return 'legext';
-  if(/leg press|hack/.test(n)) return 'legpress';
-  if(/squat/.test(n)) return 'squat';
-  if(/abduct|adduct/.test(n)) return 'abduction';
-  if(/deadlift|hinge|back extension|good morning|hip thrust|glute|kickback/.test(n)) return 'hinge';
-  if(/tricep|pushdown|push ?down|skull ?crusher/.test(n)) return 'tri';
-  if(/shrug/.test(n)) return 'hpull';
-  if(/arnold/.test(n)) return 'vpress';
-  if(/step ?up/.test(n)) return 'lunge';
-  if(/carry|bear crawl/.test(n)) return 'walk';
-  if(/pull ?down|pullup|pull ?up|chin ?up|lat /.test(n)) return 'vpull';
-  if(/row|face pull|reverse fly|rear delt|rear fly/.test(n)) return 'hpull';
-  if(/push ?up|dip/.test(n)) return 'pushup';
-  if(/bench press|chest press|incline press/.test(n)) return 'hpress';
-  if(/shoulder press|overhead press|military|landmine|arnold/.test(n)) return 'vpress';
-  if(/fly|crossover|pec deck/.test(n)) return 'fly';   /* reverse/rear-delt flies caught above */
-  if(/raise/.test(n)) return 'raise';
-  if(/curl/.test(n)) return 'curl';
-  if(/plank|hold|wall sit|carry|bridge/.test(n)) return 'plank';
-  if(/treadmill|walk|stair|bike|ellipt|run|cardio|erg/.test(n)) return 'walk';
-  return null;
-}
 
 function moveKey(name){
   var n = (name||'').toLowerCase();
+  /* names she actually uses, matched before anything else can claim them */
+  if(/skull ?crush|skullcrusher|french press|lying tricep/.test(n)) return 'tri';
+  if(/kettle ?ba?ll? swing|kb swing|^swings?$|hip swing/.test(n)) return 'hinge';
+  if(/b ?stance|single leg rdl|staggered rdl|rdl/.test(n)) return 'hinge';
+  if(/dead ?hang|bar hang/.test(n)) return 'vpull';
+  if(/around the world|halo|plate circle/.test(n)) return 'raise';
+  if(/russian twist|woodchop|wood chop|oblique twist|side bend/.test(n)) return 'core';
+  if(/burpee|squat thrust|mountain climber|jumping jack|high knee/.test(n)) return 'walk';
+  if(/incline row|lateral high row|high row/.test(n)) return 'hpull';
+  if(/zottman|preacher|concentration/.test(n)) return 'curl';
+  if(/cossack|box squat|smith machine back squat/.test(n)) return 'squat';
   /* warm-up drills and stretches first — they share words with the lifts */
   if(/light set of your first exercise/.test(n)) return 'walk';
   if(/pull-apart|pull apart/.test(n)) return 'wu_pullapart';
@@ -2074,7 +2215,209 @@ function hybridKeys(name){
   return uniq.length > 1 ? uniq : null;
 }
 
+/* ============ small charts ============ */
+/* A sparkline that plots real dates on the x axis, so gaps in logging show as gaps. */
+function sparkline(points, opts){
+  opts = opts || {};
+  var pts = points.filter(function(p){ return p && isFinite(p.v); });
+  if(pts.length < 2) return '';
+  var xs = pts.map(function(p){ return parseKey(p.k).getTime(); });
+  var vs = pts.map(function(p){ return p.v; });
+  var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+  var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
+  var pad = (hi - lo) * 0.14 || Math.max(0.5, hi * 0.02);
+  lo -= pad; hi += pad;
+  var W = 300, H = 76, L = 6, R = 6, T = 8, B = 8;
+  var sx = function(t){ return x1 === x0 ? L : L + (t - x0) / (x1 - x0) * (W - L - R); };
+  var sy = function(v){ return hi === lo ? H/2 : T + (hi - v) / (hi - lo) * (H - T - B); };
+  var d = pts.map(function(p, i){
+    return (i ? 'L' : 'M') + sx(parseKey(p.k).getTime()).toFixed(1) + ',' + sy(p.v).toFixed(1);
+  }).join(' ');
+  var last = pts[pts.length-1], first = pts[0];
+  var dots = pts.map(function(p){
+    return '<circle cx="'+sx(parseKey(p.k).getTime()).toFixed(1)+'" cy="'+sy(p.v).toFixed(1)
+      + '" r="2.2" class="spdot"/>';
+  }).join('');
+  var dir = last.v - first.v;
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
+    + '<path class="spline'+(opts.down && dir < 0 ? ' good' : (opts.down && dir > 0 ? ' warn' : ''))+'" d="'+d+'"/>'
+    + dots + '</svg>';
+}
+
+function bodySeries(field){
+  var out = [];
+  Object.keys(state.sessions).sort().forEach(function(k){
+    var v = +(state.sessions[k][field] || 0);
+    if(v > 0) out.push({ k:k, v:v });
+  });
+  return out;
+}
+
+function seriesDelta(pts){
+  if(pts.length < 2) return null;
+  var a = pts[0], b = pts[pts.length-1];
+  var days = Math.max(1, Math.round((parseKey(b.k) - parseKey(a.k)) / 86400000));
+  return { from:a.v, to:b.v, diff: Math.round((b.v - a.v) * 10) / 10,
+           days:days, perWeek: Math.round((b.v - a.v) / days * 7 * 10) / 10,
+           first:a.k, last:b.k, n:pts.length };
+}
+
+/* sessions per week, split by who you trained with */
+function coachSeries(weeks){
+  var out = [], cursor = weekKey(todayKey());
+  for(var i=0;i<weeks;i++){ out.unshift({ k:cursor, trainer:0, solo:0 }); cursor = shiftKey(cursor, -7); }
+  var index = {};
+  out.forEach(function(b){ index[b.k] = b; });
+  Object.keys(state.sessions).forEach(function(k){
+    var b = index[weekKey(k)];
+    if(!b) return;
+    var s = state.sessions[k];
+    if(s.mode === 'rest' || !(s.items||[]).length) return;
+    if(!sessionStats(s).sets && !(s.items||[]).some(function(it){ return it.kind === 'cardio'; })) return;
+    if(s.mode === 'trainer') b.trainer++; else b.solo++;
+  });
+  return out;
+}
+
+function coachTotals(){
+  var t = { trainer:0, solo:0, rest:0, first:null };
+  Object.keys(state.sessions).sort().forEach(function(k){
+    var s = state.sessions[k];
+    if(s.mode === 'rest'){ t.rest++; return; }
+    if(!(s.items||[]).length) return;
+    if(!t.first) t.first = k;
+    if(s.mode === 'trainer') t.trainer++; else t.solo++;
+  });
+  return t;
+}
+
+/* ============ small charts end ============ */
+/* ============ live exercise pools ============ */
+/* The curated pools are a starting point, not the whole world. Anything she has
+   actually logged becomes eligible for programming, filed under its own day —
+   otherwise a movement she likes drops out of the rotation the moment she stops
+   picking it by hand. */
+var ROLE_BY_KEY = {
+  vpull:'main', hpull:'main', hpress:'main', vpress:'main',
+  legpress:'main', squat:'main', lunge:'main', hinge:'main', pushup:'main',
+  fly:'acc', curl:'acc', tri:'acc', raise:'acc', legext:'acc', legcurl:'acc',
+  abduction:'acc', calf:'acc',
+  plank:'core', core:'core', rollout:'core', walk:'cardio'
+};
+
+var REPS_BY_ROLE = { main:'8-12', acc:'10-15', core:'10-12', cardio:'10 min' };
+
+function roleOf(name){
+  var keys = hybridKeys(name) || [moveKey(name)].filter(Boolean);
+  for(var i=0;i<keys.length;i++){ if(ROLE_BY_KEY[keys[i]]) return ROLE_BY_KEY[keys[i]]; }
+  return 'acc';
+}
+
+/* every movement she has logged at least one real set of */
+function loggedExercises(){
+  var seen = {}, out = [];
+  Object.keys(state.sessions).forEach(function(k){
+    (state.sessions[k].items||[]).forEach(function(it){
+      if(it.kind === 'prep' || it.kind === 'cool' || it.kind === 'cardio') return;
+      if(!(it.sets||[]).some(function(r){ return +r > 0; })) return;
+      var key = String(it.name||'').toLowerCase();
+      if(!key || seen[key]) return;
+      seen[key] = 1; out.push(it.name);
+    });
+  });
+  return out;
+}
+
+function timesLogged(name){
+  var n = 0, low = String(name).toLowerCase();
+  Object.keys(state.sessions).forEach(function(k){
+    (state.sessions[k].items||[]).forEach(function(it){
+      if(String(it.name||'').toLowerCase() === low
+         && (it.sets||[]).some(function(r){ return +r > 0; })) n++;
+    });
+  });
+  return n;
+}
+
+/* Loaded spinal flexion and rotation. These stay fully loggable — her trainer
+   programmes some of them and that is her call — but the app will not put them
+   into a plan by itself, given the disc history it is built around. */
+var NOT_PRESCRIBED = /sit ?up|crunch|russian twist|leg raise|flutter|jackknife|v-?up|toe touch|woodchop|wood chop|side bend|roman chair/i;
+
+function autoPrescribable(name){
+  return !NOT_PRESCRIBED.test(String(name||''));
+}
+
+/* which leg day a movement belongs on */
+function fitsFocus(name, focus){
+  var k = String(moveKey(name) || '');
+  if(focus === 'Legs — quad')            return /squat|legpress|legext|lunge|calf/.test(k);
+  if(focus === 'Legs — hamstring/glute') return /hinge|legcurl|abduction/.test(k);
+  return true;
+}
+
+var DAY_TO_FOCUS = {
+  'Pull':['Pull'],
+  'Push':['Push'],
+  'Legs':['Legs — quad','Legs — hamstring/glute'],
+  'Core':['Cardio & core'],
+  'Cardio':['Cardio & core']
+};
+
+/* the pool the planner actually draws from */
+function poolFor(focus){
+  var base = (POOLS[focus] || POOLS['Full body'] || []).slice();
+  var have = {};
+  base.forEach(function(x){ have[String(x.n).toLowerCase()] = 1; });
+
+  loggedExercises().forEach(function(n){
+    if(have[n.toLowerCase()]) return;
+    if(isHidden(n)) return;
+    var day = dayGroupOf(n);
+    var fits = DAY_TO_FOCUS[day] || [];
+    if(fits.indexOf(focus) < 0) return;
+    if(!fitsFocus(n, focus)) return;
+    if(!autoPrescribable(n)) return;
+    var role = roleOf(n);
+    if(role === 'cardio') return;
+    var u = guessUnit(n);
+    base.push({
+      n: n, role: role, mine: true,
+      reps: u === 'reps' ? REPS_BY_ROLE[role] : (u === 'sec' ? '30-45 sec' : '2-3 ' + unitDef(u).label)
+    });
+  });
+
+  /* her own favourites rank by how often she has actually done them */
+  base.sort(function(a, b){
+    if(!!a.mine === !!b.mine) return 0;
+    return a.mine ? 1 : -1;
+  });
+  return base;
+}
+
+/* ============ live exercise pools end ============ */
 /* ============ exercise library ============ */
+/* What she has told the app about an exercise, which always beats a guess. */
+function exMeta(name){
+  var m = state.exMeta || {};
+  return m[String(name||'').toLowerCase()] || null;
+}
+function setExMeta(name, patch){
+  state.exMeta = state.exMeta || {};
+  var k = String(name||'').toLowerCase();
+  var rec = state.exMeta[k] || {};
+  Object.keys(patch).forEach(function(p){
+    if(patch[p] === null || patch[p] === '' ) delete rec[p]; else rec[p] = patch[p];
+  });
+  if(Object.keys(rec).length) state.exMeta[k] = rec; else delete state.exMeta[k];
+}
+
+var DAY_CHOICES = ['Pull','Push','Legs','Core','Cardio'];
+var MUSCLE_CHOICES = ['Lats','Mid-back','Rhomboids','Rear delts','Traps','Spinal erectors',
+  'Chest','Upper chest','Front delts','Side delts','Biceps','Triceps','Forearms',
+  'Quads','Hamstrings','Glutes','Glute medius','Adductors','Calves',
+  'Abs','Deep core','Hip flexors','Obliques','Heart & lungs'];
+
 function isHidden(name){
   return !!(state.hidden && state.hidden[name.toLowerCase()]);
 }
@@ -2101,6 +2444,10 @@ function allExercises(){
 }
 
 function musclesFor(name){
+  var mo = exMeta(name);
+  if(mo && mo.muscles && mo.muscles.length){
+    return { primary:mo.muscles.slice(), secondary:[], keys:[moveKey(name)].filter(Boolean), custom:true };
+  }
   var keys = hybridKeys(name) || [moveKey(name)].filter(Boolean);
   var prim = [], sec = [];
   keys.forEach(function(k){
@@ -2126,6 +2473,8 @@ var DAY_OF_KEY = {
 };
 
 function dayGroupOf(name){
+  var mo = exMeta(name);
+  if(mo && mo.day) return mo.day;
   if(guessKind(name) === 'cardio') return 'Cardio';
   var keys = hybridKeys(name) || [moveKey(name)].filter(Boolean);
   for(var i=0;i<keys.length;i++){ if(DAY_OF_KEY[keys[i]]) return DAY_OF_KEY[keys[i]]; }
@@ -2217,8 +2566,9 @@ function shareText(fromKey, toKey){
         ? done.map(function(x){ return x.r; }).join(', ')
           + (loads[0] ? '  @ ' + loads[0] + ' lb' + (it.ps ? '/side' : '') : '  bodyweight')
         : done.map(function(x){ return x.r + '@' + (x.l || 'BW'); }).join(', ');
+      var su = unitDef(unitOf(it));
       L.push('   ' + it.name + (it.eq ? ' (' + it.eq + ')' : '') + ' \u2014 '
-        + (it.kind === 'hold' ? body + ' sec' : body)
+        + (su.k === 'reps' ? body : body + ' ' + su.one)
         + (it.ss ? '  [superset ' + it.ss + ']' : ''));
       if(it.setup) L.push('      setup: ' + it.setup);
       if(it.note)  L.push('      note: ' + it.note);
@@ -2337,6 +2687,19 @@ function analyseExercise(it, key){
       + (loads.some(function(l){ return l; }) ? ' lb' : '')
     : reps.join(', ') + (loads[0] ? ' @ ' + loads[0] + ' lb' : ' bodyweight');
 
+  var u = unitDef(unitOf(it));
+  if(u.k !== 'reps'){
+    var totalU = reps.reduce(function(a,b){ return a+b; }, 0);
+    return { name:it.name, sets:done.length, reps:reps, topLoad:Math.max.apply(null, loads),
+             display: reps.join(', ') + ' ' + u.one + (loads[0] ? ' @ ' + loads[0] + ' lb' : ''),
+             varied:loadVaried, unit:u.k, eq:it.eq || '',
+             verdict: done.length + ' \u00d7 ' + reps.join(', ') + ' ' + u.label
+               + (loads[0] ? ' carrying ' + loads[0] + ' lb' : '')
+               + '. Measured in ' + u.label + ' rather than reps, so progress here means more '
+               + u.label + ', a heavier carry, or less rest \u2014 not a bigger rep count.',
+             tag:'ok' };
+  }
+
   var verdict, tag;
   if(done.length === 1){
     verdict = 'Only one set logged. One hard set is better than none, but two or three is where the work is.';
@@ -2368,12 +2731,12 @@ function analyseExercise(it, key){
 }
 
 /* how this exercise has moved over its own history */
-function trendFor(name, key){
+function trendFor(ref, key){
   var pts = [];
   Object.keys(state.sessions).sort().forEach(function(k){
     if(k > key) return;
     (state.sessions[k].items||[]).forEach(function(it){
-      if(it.name !== name || it.kind === 'cardio' || it.kind === 'prep' || it.kind === 'cool') return;
+      if(!matchesRef(it, ref) || it.kind === 'cardio' || it.kind === 'prep' || it.kind === 'cool') return;
       var done = (it.sets||[]).map(function(r,i){ return { r:+r||0, l:loadAt(it,i) }; })
                               .filter(function(x){ return x.r>0; });
       if(!done.length) return;
@@ -2397,7 +2760,7 @@ function sessionNarrative(key){
     if(it.kind === 'cardio' || it.kind === 'prep' || it.kind === 'cool' || it.kind === 'hold') return;
     var a = analyseExercise(it, key);
     if(!a) return;
-    a.trend = trendFor(it.name, key);
+    a.trend = trendFor(refOf(it), key);
     per.push(a);
     if(a.tag === 'light') light.push(a.name);
     if(a.tag === 'thin') thin.push(a.name);
@@ -2427,7 +2790,7 @@ function reviewSession(key){
     var pr = isPR(it, key);
     if(pr) out.prs.push({ name:it.name, what:pr });
 
-    var prev = prevPerformance(it.name, key);
+    var prev = prevPerformance(refOf(it), key);
     if(!prev) return;
     var oldL = topLoad(prev.it), newL = topLoad(it);
     var oldR = 0, newR = 0;
@@ -2571,14 +2934,85 @@ function reviewText(key){
   return L.join('\n');
 }
 
+/* ============ how a set is counted ============ */
+/* Not everything is reps. A farmer carry is lengths of the gym or seconds under load;
+   walking lunges are lengths, not a tidy rep count. */
+var UNITS = [
+  { k:'reps',    label:'reps',    chip:'REPS', one:'rep'    },
+  { k:'lengths', label:'lengths', chip:'LEN',  one:'length' },
+  { k:'sec',     label:'seconds', chip:'SEC',  one:'sec'    },
+  { k:'m',       label:'metres',  chip:'M',    one:'m'      },
+  { k:'steps',   label:'steps',   chip:'STEP', one:'step'   }
+];
+
+function unitDef(k){
+  for(var i=0;i<UNITS.length;i++){ if(UNITS[i].k === k) return UNITS[i]; }
+  return UNITS[0];
+}
+
+function guessUnit(name){
+  var n = String(name||'').toLowerCase();
+  if(/carry|carries|farmer|suitcase|waiter|crawl/.test(n)) return 'lengths';
+  if(/walking lunge|walking lunges/.test(n)) return 'lengths';
+  if(/plank|hold|wall sit|dead hang/.test(n)) return 'sec';
+  return 'reps';
+}
+
+function unitOf(it){
+  if(it.unit) return it.unit;
+  if(it.kind === 'hold') return 'sec';
+  return guessUnit(it.name);
+}
+
+/* only straight reps feed the rep and volume totals; a carry is work but it is
+   not reps times pounds, and pretending otherwise distorts every number above it */
+function countsAsReps(it){
+  return unitOf(it) === 'reps' && it.kind !== 'hold';
+}
+
 /* ============ history lookups, PRs, timers ============ */
-function prevPerformance(name, beforeKey){
+/* The same movement on different kit is a different exercise as far as load goes.
+   15 lb dumbbell shoulder press and 20 lb on the seated machine are not comparable,
+   so history is matched on name AND equipment, never name alone. */
+function eqOf(it){
+  return String(it.eq || guessEquip(it.name, topLoad(it)) || '').toLowerCase();
+}
+
+function refOf(it){
+  return { name: it.name, eq: eqOf(it) };
+}
+
+function matchesRef(it, ref){
+  if(!ref || !it) return false;
+  var nm = typeof ref === 'string' ? ref : ref.name;
+  if(!nm) return false;
+  if(String(it.name||'').toLowerCase() !== String(nm).toLowerCase()) return false;
+  if(typeof ref === 'string' || !ref.eq) return true;      /* name-only: any kit */
+  return eqOf(it) === String(ref.eq).toLowerCase();
+}
+
+/* every piece of kit this movement has been done on */
+function variantsOf(name){
+  var seen = {}, out = [];
+  Object.keys(state.sessions).forEach(function(k){
+    (state.sessions[k].items||[]).forEach(function(it){
+      if(String(it.name||'').toLowerCase() !== String(name).toLowerCase()) return;
+      if(it.kind === 'cardio' || it.kind === 'prep' || it.kind === 'cool') return;
+      if(!(it.sets||[]).some(function(r){ return +r > 0; })) return;
+      var e = eqOf(it);
+      if(!seen[e]){ seen[e] = 1; out.push(e); }
+    });
+  });
+  return out;
+}
+
+function prevPerformance(ref, beforeKey){
   var keys = Object.keys(state.sessions).filter(function(k){ return k < beforeKey; }).sort().reverse();
   for(var i=0;i<keys.length;i++){
     var items = state.sessions[keys[i]].items || [];
     for(var j=0;j<items.length;j++){
       var it = items[j];
-      if(it.name === name && (it.sets||[]).some(function(r){ return +r>0; })){
+      if(matchesRef(it, ref) && (it.sets||[]).some(function(r){ return +r>0; })){
         return { k:keys[i], it:it };
       }
     }
@@ -2604,15 +3038,17 @@ function summarise(it){
   if(uniq.length > 1){
     return parts.map(function(r,i){ return (loads[i]||'BW')+'×'+r; }).join(', ');
   }
-  return head + parts.join(', ') + (it.kind==='hold' ? ' sec' : '');
+  var u = unitDef(unitOf(it));
+  return head + parts.join(', ') + (u.k === 'reps' ? '' : ' ' + u.one);
 }
 
-function bestEver(name, beforeKey){
+function bestEver(ref, beforeKey){
   var best = { load:0, reps:0 };
+  var name = typeof ref === 'string' ? ref : ref.name;
   Object.keys(state.sessions).forEach(function(k){
     if(beforeKey && k >= beforeKey) return;
     (state.sessions[k].items||[]).forEach(function(it){
-      if(it.name !== name || it.kind === 'cardio' || it.kind === 'prep' || it.kind === 'cool') return;
+      if(!matchesRef(it, ref) || it.kind === 'cardio' || it.kind === 'prep' || it.kind === 'cool') return;
       (it.sets||[]).forEach(function(r,i){
         if(+r<=0) return;
         var L = loadAt(it,i);
@@ -2628,7 +3064,7 @@ function bestEver(name, beforeKey){
 
 function isPR(it, key){
   if(it.kind === 'cardio') return false;
-  var prior = bestEver(it.name, key);
+  var prior = bestEver(refOf(it), key);
   if(!prior.load && !prior.reps) return false;
   var now = { load:0, reps:0 };
   (it.sets||[]).forEach(function(r,i){
@@ -3131,22 +3567,38 @@ function increment(eq){
 function roundTo(v, step){ return Math.round(v/step)*step; }
 
 /* any prior appearance, even one logged without rep counts */
-function prevAny(name, beforeKey){
+function prevAny(ref, beforeKey){
   var keys = Object.keys(state.sessions).filter(function(k){ return k < beforeKey; }).sort().reverse();
   for(var i=0;i<keys.length;i++){
     var items = state.sessions[keys[i]].items || [];
     for(var j=0;j<items.length;j++){
-      if(items[j].name === name) return { k:keys[i], it:items[j] };
+      if(matchesRef(items[j], ref)) return { k:keys[i], it:items[j] };
     }
   }
   return null;
 }
 
 /* the prescription itself */
-function prescribe(name, mode){
+/* Accepts a plain name or {name, eq}. Given only a name, it follows the kit she
+   used most recently for that movement, because a prediction built from a
+   different machine's numbers is worse than no prediction at all. */
+function prescribe(ref, mode){
+  var name = (typeof ref === 'string') ? ref : ref.name;
+  var wantEq = (typeof ref === 'string') ? '' : String(ref.eq || '').toLowerCase();
   var horizon = shiftKey(todayKey(), 1);
   var eqGuess = guessEquip(name, 0);
-  var prev = prevPerformance(name, horizon);
+
+  var prev = wantEq
+    ? prevPerformance({ name:name, eq:wantEq }, horizon)
+    : prevPerformance(name, horizon);          /* latest on any kit */
+  if(wantEq && !prev){
+    var other = prevPerformance(name, horizon);
+    if(other){
+      return { load:null, eq:wantEq, newKit:true,
+               why:'first time on the ' + wantEq + ' for this \u2014 your '
+                 + eqOf(other.it) + ' numbers will not carry across, so find the weight again' };
+    }
+  }
 
   if(!prev){
     var seen = prevAny(name, horizon);
@@ -3171,6 +3623,16 @@ function prescribe(name, mode){
   }
 
   var it = prev.it, L = topLoad(it), eq = it.eq || eqGuess;
+  if(unitOf(it) !== 'reps'){
+    var cu = unitDef(unitOf(it));
+    return { load:L || null, eq:eq, ps:!!it.ps,
+             why: L ? ('carry ' + L + ' lb and add ' + cu.label + ' before you add weight')
+                    : ('build the ' + cu.label + ' up before adding load') };
+  }
+  var kits = variantsOf(name);
+  var kitNote = (kits.length > 1 && eq)
+    ? ' (on the ' + String(eq).toLowerCase() + ' \u2014 your other kit for this runs different numbers)'
+    : '';
   var top = 0;
   (it.sets||[]).forEach(function(r,i){ if(loadAt(it,i) === L && +r > top) top = +r; });
 
@@ -3205,13 +3667,13 @@ function prescribe(name, mode){
     why = 'eased back from '+L+' lb while your back settles';
   } else if(top >= 15){
     out = bump(1.10);
-    why = 'you got '+top+' clean reps at '+L+' lb — that is too light';
+    why = 'you got '+top+' clean reps at '+L+' lb'+kitNote+' — that is too light';
   } else if(top >= 12){
-    if(mode === 'hard'){ out = bump(1.05); why = 'stepping up from '+L+' lb after '+top+' solid reps'; }
-    else { out = L; why = 'hold '+L+' lb and add a rep to each set'; }
+    if(mode === 'hard'){ out = bump(1.05); why = 'stepping up from '+L+' lb after '+top+' solid reps'+kitNote; }
+    else { out = L; why = 'hold '+L+' lb'+kitNote+' and add a rep to each set'; }
   } else if(top >= 8){
     out = L;
-    why = 'hold '+L+' lb — last time topped out at '+top+' reps';
+    why = 'hold '+L+' lb'+kitNote+' — last time topped out at '+top+' reps';
   } else {
     out = Math.max(step, roundTo(L*0.92, step));
     why = 'back off slightly from '+L+' lb, you only managed '+top;
@@ -3240,8 +3702,8 @@ function recentCoreWork(n){
 
 function designCardioDay(opts, mode, flags){
   var mins = opts.minutes;
-  var pool = POOLS['Cardio & core'];
-  var machines = pool.filter(function(x){ return x.role === 'cardio' && !isHidden(x.n); });
+  var pool = poolFor('Cardio & core');
+  var machines = (POOLS['Cardio & core']||[]).filter(function(x){ return x.role === 'cardio' && !isHidden(x.n); });
   var cores    = pool.filter(function(x){ return x.role === 'core' && !isHidden(x.n); });
 
   /* rotate on its own, so consecutive cardio days are not identical */
@@ -3363,8 +3825,7 @@ function designSession(opts){
 
   if(focus === 'Cardio & core') return designCardioDay(opts, mode, flags);
 
-  var pool = (POOLS[focus] || POOLS['Full body']).slice()
-             .filter(function(x){ return !isHidden(x.n); });
+  var pool = poolFor(focus).filter(function(x){ return !isHidden(x.n); });
   if(mode === 'easy') pool = pool.filter(function(x){ return x.n !== 'Romanian deadlift'; });
 
   /* rotate within each role so a rebuild surfaces genuinely different work,
@@ -3817,7 +4278,7 @@ function render(){
   else if(tab==='history') renderHistory();
   else if(tab==='progress') renderProgress();
   else if(tab==='plan') renderPlan();
-  else renderLibrary();
+  else renderProgress();
 }
 
 function renderLog(){
@@ -3987,9 +4448,12 @@ function renderLog(){
 
     if(it.tgt) h += '<div class="lastline">Target &middot; <b>'+esc(it.tgt)+'</b></div>';
 
-    var prev = prevPerformance(it.name, cur);
+    var prev = prevPerformance(refOf(it), cur);
     if(prev){
-      h += '<div class="lastline">Last &middot; '+fmtShort(prev.k)+' &middot; <b>'+esc(summarise(prev.it))+'</b></div>';
+      var pk = eqOf(prev.it);
+      h += '<div class="lastline">Last &middot; '+fmtShort(prev.k)
+        + (variantsOf(it.name).length > 1 && pk ? ' &middot; '+esc(String(prev.it.eq||pk)) : '')
+        + ' &middot; <b>'+esc(summarise(prev.it))+'</b></div>';
     }
 
     if(it.kind==='cardio'){
@@ -4038,6 +4502,11 @@ function renderLog(){
           h += '<option'+((it.eq||guessEquip(it.name, tl))===q?' selected':'')+'>'+esc(q)+'</option>';
         });
         h += '</select>'
+          + '<select class="eqsel" data-act="unitsel" data-id="'+it.id+'" aria-label="How this is counted">';
+        UNITS.forEach(function(u){
+          h += '<option value="'+u.k+'"'+(unitOf(it)===u.k?' selected':'')+'>'+esc(u.label)+'</option>';
+        });
+        h += '</select>'
           + '<button class="psbtn'+(it.ps?'':' off')+'" data-act="ps" data-id="'+it.id+'" '
           + 'aria-pressed="'+(!!it.ps)+'" title="Weight is loaded on both sides">'
           + (it.ps ? '\u00d72 PER SIDE' : 'PER SIDE?') + '</button></div>';
@@ -4049,8 +4518,9 @@ function renderLog(){
       }
       h += '<div class="sets">';
       (it.sets||[]).forEach(function(r, si){
-        h += '<div class="setchip"><em>'+(it.kind==='hold'?'SEC ':'SET ')+(si+1)+'</em>'
-          + '<input inputmode="numeric" placeholder="'+(it.kind==='hold'?'sec':'reps')+'" value="'+(r?r:'')+'" data-act="set" data-id="'+it.id+'" data-i="'+si+'" aria-label="Set '+(si+1)+(it.kind==='hold'?' seconds':' reps')+'">'
+        var ud = unitDef(unitOf(it));
+        h += '<div class="setchip"><em>'+(ud.k==='reps'?'SET ':ud.chip+' ')+(si+1)+'</em>'
+          + '<input inputmode="numeric" placeholder="'+esc(ud.one)+'" value="'+(r?r:'')+'" data-act="set" data-id="'+it.id+'" data-i="'+si+'" aria-label="Set '+(si+1)+' '+esc(ud.label)+'">'
           + (it.kind==='hold' ? '' :
              '<input class="setload" inputmode="decimal" placeholder="BW" value="'+(loadAt(it,si)||'')+'" data-act="load" data-id="'+it.id+'" data-i="'+si+'" aria-label="Set '+(si+1)+' load in pounds">')
           + '</div>';
@@ -4201,23 +4671,23 @@ function renderHistory(){
 }
 
 function renderProgress(){
-  var names = {};
-  Object.keys(state.sessions).forEach(function(k){
-    (state.sessions[k].items||[]).forEach(function(it){
-      if(it.kind==='lift'||!it.kind) names[it.name] = true;
-    });
-  });
-  var list = Object.keys(names).sort();
-  if(!progressPick || list.indexOf(progressPick)<0) progressPick = list[0]||'';
+  var h = '<div class="progview">'
+    + '<button data-act="progview" data-v="trends" aria-pressed="'+(progView==='trends')+'">Trends</button>'
+    + '<button data-act="progview" data-v="exercises" aria-pressed="'+(progView==='exercises')+'">Exercises</button>'
+    + '</div>';
+  view.innerHTML = h + (progView === 'exercises' ? exerciseRosterHtml() : trendsHtml());
+}
 
+/* ---------- Trends: everything that is not about one exercise ---------- */
+function trendsHtml(){
   var h = '';
-
   var span = dataSpanDays();
+
   h += '<div class="eyebrow">Overview</div><div class="rangeseg">';
   RANGES.forEach(function(r){
     var locked = span < r.need;
     h += '<button data-act="ovrange" data-v="'+r.d+'" aria-pressed="'+(ovRange===r.d)+'"'
-      + (locked?' disabled title="Needs about '+Math.ceil((r.need-span)/7)+' more weeks of data"':'')
+      + (locked ? ' disabled title="Needs about '+Math.ceil((r.need-span)/7)+' more weeks of data"' : '')
       + '>'+esc(r.label)+'</button>';
   });
   h += '</div>';
@@ -4238,12 +4708,6 @@ function renderProgress(){
     + '<div><b>'+ov.prs+'</b><span>records</span></div>'
     + '</div>';
 
-  if(ov.bwFrom && ov.bwTo && ov.bwFrom !== ov.bwTo){
-    var diff = ov.bwTo - ov.bwFrom;
-    h += '<div class="footnote" style="margin-top:-4px">Weight '+(diff<0?'down':'up')+' '
-      + Math.abs(diff).toFixed(1)+' lb over this period, '+ov.bwFrom+' to '+ov.bwTo+'.</div>';
-  }
-
   var stk = weekStreak();
   var pips = '';
   for(var q=0;q<Math.max(stk.target, stk.thisWeek);q++) pips += '<div class="pip'+(q<stk.thisWeek?' on':'')+'"></div>';
@@ -4255,10 +4719,76 @@ function renderProgress(){
         : (stk.target - stk.thisWeek) + ' more session' + ((stk.target-stk.thisWeek)===1?'':'s') + ' keeps it alive this week.')
     + '<div class="pips">'+pips+'</div></div></div>';
 
-  h += '<div class="footnote" style="margin-top:-6px">Streaks here count <strong>weeks</strong>, not days &mdash; '
-    + 'so rest days, deloads and a bad night never break one. A streak you can only keep by training through pain '
-    + 'is a streak worth losing.</div>';
+  /* ---- who you trained with ---- */
+  var ct = coachTotals();
+  var cs = coachSeries(12);
+  var peakC = Math.max.apply(null, cs.map(function(b){ return b.trainer + b.solo; }).concat([1]));
+  h += '<div class="eyebrow" style="margin-top:22px">Sessions per week &middot; trainer vs solo</div>'
+    + '<div class="coachgrid">';
+  cs.forEach(function(b){
+    var unit = 64 / peakC;
+    h += '<div class="coachcol" title="'+b.trainer+' with trainer, '+b.solo+' solo">'
+      + (b.solo ? '<div class="coachseg s" style="height:'+Math.max(2, b.solo*unit).toFixed(1)+'px"></div>' : '')
+      + (b.trainer ? '<div class="coachseg t" style="height:'+Math.max(2, b.trainer*unit).toFixed(1)+'px"></div>' : '')
+      + '</div>';
+  });
+  h += '</div><div class="wklabels">';
+  cs.forEach(function(b){ var d = parseKey(b.k); h += '<span>'+d.getDate()+'/'+(d.getMonth()+1)+'</span>'; });
+  h += '</div>'
+    + '<div class="mixkey" style="margin-top:6px">'
+    + '<span><b style="background:var(--brass)"></b>'+ct.trainer+' with trainer</span>'
+    + '<span><b style="background:var(--pine)"></b>'+ct.solo+' solo</span>'
+    + '<span><b style="background:#C6CAC4"></b>'+ct.rest+' rest logged</span>'
+    + '</div>'
+    + '<div class="footnote" style="margin-top:2px">'
+    + (ct.trainer + ct.solo
+        ? Math.round(ct.trainer / (ct.trainer + ct.solo) * 100) + '% of your sessions have been with your trainer.'
+        : 'Nothing logged yet.')
+    + '</div>';
 
+  /* ---- body measurements ---- */
+  var body = [
+    { f:'bw',    label:'Weight', unit:'lb', down:true },
+    { f:'waist', label:'Waist',  unit:'in', down:true },
+    { f:'hips',  label:'Hips',   unit:'in', down:true }
+  ];
+  var anyBody = body.some(function(b){ return bodySeries(b.f).length; });
+  h += '<div class="eyebrow" style="margin-top:22px">Body</div>';
+  if(!anyBody){
+    h += '<div class="empty"><strong>Nothing measured yet</strong>Add your weight, waist and hips in the '
+      + 'Recovery panel on the Log tab. Once a week, same time of day, is plenty.</div>';
+  } else {
+    body.forEach(function(b){
+      var pts = bodySeries(b.f);
+      if(!pts.length) return;
+      var d = seriesDelta(pts), last = pts[pts.length-1];
+      h += '<div class="bodycard"><div class="bodytop">'
+        + '<span class="bodyname">'+esc(b.label)+'</span>'
+        + '<span class="bodynow">'+last.v+' '+b.unit+'<em>'+fmtShort(last.k)+'</em></span></div>'
+        + sparkline(pts, { down:b.down });
+      if(d){
+        var good = d.diff < 0;
+        h += '<div class="bodyfoot">'
+          + d.from+' → '+d.to+' '+b.unit+' over '+d.days+' day'+(d.days===1?'':'s')+' &middot; '
+          + '<b class="'+(good?'':'warn')+'">'+(d.diff>0?'+':'')+d.diff+' '+b.unit+'</b>'
+          + (d.days >= 14 ? ' &middot; '+(d.perWeek>0?'+':'')+d.perWeek+' '+b.unit+'/week' : '')
+          + ' &middot; '+d.n+' readings</div>';
+      } else {
+        h += '<div class="bodyfoot">One reading so far. Two or more draws a line.</div>';
+      }
+      h += '</div>';
+    });
+    var bv = bodyVerdict();
+    if(bv) h += '<div class="footnote" style="margin-top:0">'+esc(bv.text)+'</div>';
+    var wpts = bodySeries('waist'), hpts = bodySeries('hips');
+    if(wpts.length >= 2 && bodySeries('bw').length >= 2){
+      h += '<div class="footnote">Waist is the more useful of the two. Scale weight moves with water, food and '
+        + 'your cycle; a waist measurement that keeps dropping while your lifts climb is the clearest sign '
+        + 'this is working.</div>';
+    }
+  }
+
+  /* ---- cycle phase ---- */
   var pc = phaseComparison();
   if(pc){
     h += '<div class="eyebrow" style="margin-top:22px">Your own numbers by cycle phase</div>'
@@ -4266,8 +4796,8 @@ function renderProgress(){
     PHASES.forEach(function(ph){
       var b = pc[ph];
       h += '<tr><td class="ph">'+esc(ph)+'</td><td>'+b.sessions+'</td><td>'
-        + (b.sessions? b.avgSets : '\u2014')+'</td><td>'
-        + (b.sessions? b.avgVol.toLocaleString()+' lb' : '\u2014')+'</td></tr>';
+        + (b.sessions? b.avgSets : '—')+'</td><td>'
+        + (b.sessions? b.avgVol.toLocaleString()+' lb' : '—')+'</td></tr>';
     });
     h += '</tbody></table>'
       + '<div class="footnote">Give this a few months before reading anything into it. Large reviews find '
@@ -4275,22 +4805,8 @@ function renderProgress(){
       + 'weights by phase &mdash; but if a clear pattern shows up in <em>your</em> numbers, that is worth knowing.</div>';
   }
 
-  var wl = [];
-  var seenEx = {};
-  Object.keys(state.sessions).sort().reverse().forEach(function(k){
-    (state.sessions[k].items||[]).forEach(function(it){
-      if(it.kind !== 'lift' || seenEx[it.name]) return;
-      var done = (it.sets||[]).map(function(r,i){ return { r:+r||0, l:loadAt(it,i) }; })
-                              .filter(function(x){ return x.r>0; });
-      if(!done.length) return;
-      seenEx[it.name] = 1;
-      wl.push({ name:it.name, eq:it.eq||'', load:Math.max.apply(null, done.map(function(x){ return x.l; })),
-                ps:!!it.ps, k:k });
-    });
-  });
-  if(wl.length){
-    wl.sort(function(a,b){ return (a.eq||'').localeCompare(b.eq||'') || a.name.localeCompare(b.name); });
-    var ms = milestones();
+  /* ---- milestones ---- */
+  var ms = milestones();
   var got = ms.filter(function(x){ return x.done; });
   var next = ms.filter(function(x){ return !x.done; }).slice(0,4);
   h += '<div class="eyebrow" style="margin-top:24px">Milestones &middot; '+got.length+' of '+ms.length+'</div>'
@@ -4298,7 +4814,7 @@ function renderProgress(){
   got.concat(next).forEach(function(x){
     var pct = Math.min(100, Math.round(x.have / x.need * 100));
     h += '<div class="badge'+(x.done?' got':'')+'">'
-      + '<div class="bn">'+(x.done?'\u2605 ':'')+esc(x.name)+'</div>'
+      + '<div class="bn">'+(x.done?'★ ':'')+esc(x.name)+'</div>'
       + '<div class="bb">'+esc(x.blurb)+'</div>'
       + (x.done ? '' :
          '<div class="bp">'+x.have.toLocaleString()+' of '+x.need.toLocaleString()+(x.unit?' '+x.unit:'')+'</div>'
@@ -4306,72 +4822,8 @@ function renderProgress(){
       + '</div>';
   });
   h += '</div>';
-  if(next.length){
-    h += '<div class="footnote">Showing what you have earned plus the next few in reach. '
-      + 'The rest appear as you close on them.</div>';
-  }
 
-  h += '<div class="eyebrow" style="margin-top:22px">Your working weights</div>'
-      + '<table class="wktable"><thead><tr><th>Exercise</th><th>Equipment</th><th>Last load</th></tr></thead><tbody>';
-    wl.forEach(function(x){
-      h += '<tr><td>'+esc(x.name)+'</td><td style="color:var(--steel)">'+esc(x.eq||'\u2014')+'</td>'
-        + '<td class="strong">'+(x.load ? x.load+' lb'+(x.ps?'/side':'') : 'BW')+'</td></tr>';
-    });
-    h += '</tbody></table>'
-      + '<div class="footnote">These numbers are not comparable with each other, and they are not supposed to be. '
-      + 'A cable stack, a plate-loaded machine and a dumbbell each move a different amount of resistance for the '
-      + 'same effort &mdash; 30 lb on a cable curl and 15 lb on a preacher curl can be the same work for your biceps. '
-      + 'Leverage, cable pulleys and machine friction all differ. Every prediction and record in this app compares '
-      + 'an exercise only against itself.</div>';
-  }
-
-  h += '<div class="eyebrow" style="margin-top:22px">Exercise history</div>';
-  if(!list.length){
-    view.innerHTML = h + '<div class="empty"><strong>Nothing to chart yet</strong>Log a couple of sessions and progress shows up here.</div>';
-    return;
-  }
-  h += '<select class="picker" data-act="pick">';
-  list.forEach(function(n){ h += '<option'+(n===progressPick?' selected':'')+'>'+esc(n)+'</option>'; });
-  h += '</select>';
-
-  var pb = bestEver(progressPick, null);
-  if(pb.reps){
-    h += '<div class="lastline" style="margin-left:0">Best so far &middot; <b>'
-      + (pb.load ? pb.load+' lb' : 'bodyweight') + ' &times; ' + pb.reps + ' reps</b></div>';
-  }
-
-  var rows = [];
-  Object.keys(state.sessions).sort().forEach(function(k){
-    (state.sessions[k].items||[]).forEach(function(it){
-      if(it.name!==progressPick || (it.kind && it.kind!=='lift')) return;
-      var reps=0, vol=0;
-      (it.sets||[]).forEach(function(r,i){ reps += (+r||0); vol += (+r||0)*loadAt(it,i); });
-      rows.push({ k:k, w:topLoad(it), sets:(it.sets||[]).length, reps:reps, vol:vol,
-                  best:Math.max.apply(null,(it.sets||[0]).map(Number)) });
-    });
-  });
-
-  var metricVol = rows.some(function(r){ return r.w>0; });
-  var maxv = Math.max.apply(null, rows.map(function(r){ return metricVol?r.vol:r.reps; }).concat([1]));
-  var recent = rows.slice(-10);
-
-  h += '<div class="eyebrow" style="margin-top:18px">'+(metricVol?'Volume per session (lb)':'Total reps per session')+'</div>';
-  h += '<div class="bars">';
-  recent.forEach(function(r){
-    var v = metricVol?r.vol:r.reps;
-    h += '<div class="bar" style="height:'+Math.max(3, Math.round(v/maxv*108))+'px" title="'+v+'"></div>';
-  });
-  h += '</div><div class="barlabels">';
-  recent.forEach(function(r){ h += '<span>'+parseKey(r.k).getDate()+'/'+(parseKey(r.k).getMonth()+1)+'</span>'; });
-  h += '</div>';
-
-  h += '<table class="ptable"><thead><tr><th>Date</th><th>Load</th><th>Sets</th><th>Reps</th><th>Best set</th></tr></thead><tbody>';
-  rows.slice().reverse().forEach(function(r){
-    h += '<tr><td>'+fmtShort(r.k)+'</td><td class="strong">'+(r.w?r.w+' lb':'BW')+'</td><td>'+r.sets+'</td><td>'+r.reps+'</td><td>'+r.best+'</td></tr>';
-  });
-  h += '</tbody></table>';
-  h += '<div class="footnote">Add one rep to a set, or step the stack up 5&nbsp;lb, once you finish every set at the top of your rep range with clean form.</div>';
-
+  /* ---- balance ---- */
   var tally = groupTally(14);
   var peak = Math.max.apply(null, GROUPS.map(function(g){ return tally[g]; }).concat([1]));
   h += '<div class="eyebrow" style="margin-top:24px">Balance &middot; sets per muscle group, last 14 days</div><div class="bars2">';
@@ -4385,76 +4837,220 @@ function renderProgress(){
   var starved = GROUPS.filter(function(g){ return tally[g] < peak*0.34; });
   h += '<div class="footnote">'
     + (starved.length
-        ? 'Running light on <strong>'+esc(starved.join(', '))+'</strong> compared with your heaviest group. '
-          + 'Red bars are the ones to feed next.'
+        ? 'Running light on <strong>'+esc(starved.join(', '))+'</strong> compared with your heaviest group.'
         : 'Reasonably even across the board over the last two weeks.')
     + '</div>';
 
-  view.innerHTML = h;
+  return h;
 }
 
-function renderLibrary(){
+
+/* ---------- Exercises: the roster, with each movement's own history ---------- */
+function lastUseOf(name){
+  var keys = Object.keys(state.sessions).sort().reverse();
+  for(var i=0;i<keys.length;i++){
+    var items = state.sessions[keys[i]].items || [];
+    for(var j=0;j<items.length;j++){
+      var it = items[j];
+      if(String(it.name||'').toLowerCase() !== String(name).toLowerCase()) continue;
+      if(it.kind === 'prep' || it.kind === 'cool') continue;
+      if(it.kind === 'cardio'){
+        if(cardioMins(it) > 0) return { k:keys[i], it:it, text:cardioSummary(it) };
+        continue;
+      }
+      var done = (it.sets||[]).filter(function(r){ return +r > 0; });
+      if(!done.length) continue;
+      return { k:keys[i], it:it, text:summarise(it), eq:eqOf(it), sets:done.length };
+    }
+  }
+  return null;
+}
+
+function exerciseRosterHtml(){
   var groups = libraryByDay();
   var order = ['Pull','Push','Legs','Core','Cardio','Other'];
   var blurb = {
-    Pull:'Back and biceps \u2014 pull days, and the pulling half of an upper or full-body session.',
-    Push:'Chest, shoulders and triceps \u2014 push days, and the pressing half of upper or full body.',
-    Legs:'Quads, hamstrings, glutes and calves \u2014 leg days and the lower half of full body.',
-    Core:'Trunk work \u2014 mostly on cardio days, and to finish a strength session.',
+    Pull:'Back and biceps — pull days, and the pulling half of upper or full body.',
+    Push:'Chest, shoulders and triceps — push days, and the pressing half of upper or full body.',
+    Legs:'Quads, hamstrings, glutes and calves — leg days and the lower half of full body.',
+    Core:'Trunk work — mostly on cardio days, and to finish a strength session.',
     Cardio:'The machines. Minutes rather than reps.',
-    Other:'Everything that does not sit neatly in one day.'
+    Other:'Not yet assigned to a day, so these never get programmed. Tap one and set its day.'
   };
 
-  var total = 0, off = 0;
+  var total = 0, off = 0, unplaced = (groups['Other']||[]).length;
   order.forEach(function(g){
     (groups[g]||[]).forEach(function(x){ total++; if(isHidden(x.name)) off++; });
   });
 
   var h = '<div class="eyebrow">Every exercise &middot; '+total+' movements, '+off+' switched off</div>'
-    + '<div class="footnote" style="margin-top:0">Grouped by the day they belong to. Tap a name for the '
-    + 'full muscle list and its diagram. Switch one off and it stops appearing in plans, suggestions and search.</div>';
+    + '<div class="footnote" style="margin-top:0">Tap a name for what you last lifted on it, its history, '
+    + 'and a demo. Switch one off and it stops appearing in plans, suggestions and search.</div>';
+
+  if(unplaced){
+    h += '<div class="rxflag" style="margin-top:8px"><strong>'+unplaced+' exercise'+(unplaced===1?'':'s')
+      + ' not assigned to a day.</strong> Anything in <em>Other</em> is invisible to the planner, so it never '
+      + 'comes back around. Tap it and pick a day.</div>';
+  }
 
   order.forEach(function(g){
     var list = groups[g] || [];
     if(!list.length) return;
     h += '<div class="libgroup"><div class="libhead">'+esc(g)+' <span>'+list.length+'</span></div>'
       + '<div class="libblurb">'+esc(blurb[g]||'')+'</div>'
-      + '<table class="libtable"><thead><tr><th>Exercise</th><th>Muscles worked</th><th>Use</th></tr></thead><tbody>';
+      + '<table class="libtable"><thead><tr><th>Exercise</th><th>Last done</th><th>Use</th></tr></thead><tbody>';
 
     list.forEach(function(x){
       var hid = isHidden(x.name);
       var open = (libOpen === x.name);
-      var prim = x.muscles.primary;
-      var shown = prim.slice(0,2).join(', ') + (prim.length > 2 ? ' +' + (prim.length-2) : '');
+      var lu = lastUseOf(x.name);
+      var cell = lu
+        ? esc(lu.text || '—') + '<em>' + esc(fmtShort(lu.k).replace(/^\w+ /,'')) + (lu.eq ? ' · '+esc(lu.eq) : '') + '</em>'
+        : '<span class="never">never logged</span>';
       h += '<tr class="'+(hid?'off':'')+'">'
         + '<td><button class="libname" data-act="libopen" data-n="'+esc(x.name)+'" aria-expanded="'+open+'">'
         + esc(x.name)
         + (hybridKeys(x.name) ? '<span class="libtag">combo</span>' : '')
+        + (exMeta(x.name) ? '<span class="libtag mine">yours</span>' : '')
         + '</button></td>'
-        + '<td class="libmus">'+esc(shown || '\u2014')+'</td>'
+        + '<td class="libmus">'+cell+'</td>'
         + '<td><button class="libtoggle'+(hid?'':' on')+'" data-act="libtoggle" data-n="'+esc(x.name)+'" '
         + 'aria-pressed="'+(!hid)+'" aria-label="'+(hid?'Show ':'Hide ')+esc(x.name)+'">'
         + (hid ? 'OFF' : 'ON') + '</button></td></tr>';
 
-      if(open){
-        var m = x.muscles;
-        h += '<tr class="libdetailrow"><td colspan="3"><div class="libdetail">'
-          + (m.primary.length ? '<div><b>Works</b> '+esc(m.primary.join(', '))+'</div>' : '')
-          + (m.secondary.length ? '<div><b>Also</b> '+esc(m.secondary.join(', '))+'</div>' : '')
-          + '<div><b>Days</b> '+esc(x.tags.join(' \u00b7 '))+'</div>'
-          + (m.keys.length > 1 ? '<div class="libcombo">Two movements in one: '
-              + esc(m.keys.map(function(k){ return MOVE_LABELS[k] || k; }).join(' + '))+'</div>' : '')
-          + '</div>'
-          + (moveNote(x.name) ? '<div class="libcare">'+esc(moveNote(x.name))+'</div>' : '')
-          + '<div class="demorow">'+demoLinks(x.name)+'</div>'
-          + '</td></tr>';
-      }
+      if(open) h += '<tr class="libdetailrow"><td colspan="3">'+exerciseDetailHtml(x)+'</td></tr>';
     });
     h += '</tbody></table></div>';
   });
 
-  view.innerHTML = h;
+  return h;
 }
+
+function exerciseDetailHtml(x){
+  var name = x.name, m = x.muscles;
+  var h = '<div class="libdetail">';
+
+  /* muscles and day, with an edit affordance */
+  h += '<div><b>Works</b> '+esc(m.primary.length ? m.primary.join(', ') : 'not set')
+     + (m.custom ? ' <span class="libtag mine">yours</span>' : '')+'</div>';
+  if(m.secondary.length) h += '<div><b>Also</b> '+esc(m.secondary.join(', '))+'</div>';
+  h += '<div><b>Days</b> '+esc(x.tags.join(' · '))+'</div>';
+  if(m.keys.length > 1){
+    h += '<div class="libcombo">Two movements in one: '
+      + esc(m.keys.map(function(k){ return MOVE_LABELS[k] || k; }).join(' + '))+'</div>';
+  }
+  if(moveNote(name)) h += '<div class="libcare">'+esc(moveNote(name))+'</div>';
+  if(!autoPrescribable(name)){
+    h += '<div class="libcare">Loggable, but never put in a plan automatically \u2014 this loads the lower '
+      + 'back in the one direction your programme is built to avoid. Do it if your trainer asks; the app '
+      + 'just will not choose it for you.</div>';
+  }
+  if(!isHidden(name) && timesLogged(name) && autoPrescribable(name)){
+    h += '<div class="libmine">In the rotation for '+esc(dayGroupOf(name))
+      + ' days &middot; logged '+timesLogged(name)+' time'+(timesLogged(name)===1?'':'s')+'</div>';
+  }
+
+  h += '<div class="demorow">'+demoLinks(name)
+    + '<button class="editbtn" data-act="exedit" data-n="'+esc(name)+'">'
+    + (libEdit === name ? 'Close' : 'Set muscles &amp; day') + '</button></div>';
+
+  if(libEdit === name) h += exerciseEditorHtml(name, m);
+
+  /* what she has lifted on it, per piece of kit */
+  var kits = variantsOf(name);
+  if(kits.length){
+    h += '<div class="kitblock"><div class="kithead">Best on each piece of kit</div>';
+    kits.forEach(function(e){
+      var b = bestEver({ name:name, eq:e }, null);
+      var lastOn = prevPerformance({ name:name, eq:e }, shiftKey(todayKey(), 1));
+      if(!b.reps && !lastOn) return;
+      h += '<div class="kitrow"><span class="kitname">'+esc(e.charAt(0).toUpperCase()+e.slice(1))+'</span>'
+        + '<span class="kitbest">'+(b.load ? b.load+' lb' : 'bodyweight')
+        + (b.reps ? ' × '+b.reps : '')+'</span>'
+        + '<span class="kitwhen">'+(lastOn ? esc(fmtShort(lastOn.k).replace(/^\w+ /,'')) : '')+'</span></div>';
+    });
+    h += '</div>';
+    if(kits.length > 1){
+      h += '<div class="footnote" style="margin-top:4px">Separate ladders. A dumbbell, a cable stack and a '
+        + 'plate-loaded machine move different resistance for the same effort, so each is only compared '
+        + 'against itself.</div>';
+    }
+  }
+
+  /* session-by-session history */
+  var rows = [];
+  Object.keys(state.sessions).sort().forEach(function(k){
+    (state.sessions[k].items||[]).forEach(function(it){
+      if(String(it.name||'').toLowerCase() !== name.toLowerCase()) return;
+      if(it.kind === 'cardio' || it.kind === 'prep' || it.kind === 'cool') return;
+      var done = (it.sets||[]).map(function(r,i){ return { r:+r||0, l:loadAt(it,i) }; })
+                              .filter(function(y){ return y.r > 0; });
+      if(!done.length) return;
+      var reps = done.reduce(function(a,y){ return a + y.r; }, 0);
+      rows.push({ k:k, w:topLoad(it), sets:done.length, reps:reps,
+                  vol:done.reduce(function(a,y){ return a + y.r * y.l; }, 0),
+                  eq:eqOf(it), unit:unitOf(it),
+                  best:Math.max.apply(null, done.map(function(y){ return y.r; })) });
+    });
+  });
+
+  if(rows.length >= 2){
+    var loaded = rows.filter(function(r){ return r.w > 0; });
+    if(loaded.length >= 2){
+      h += '<div class="kithead" style="margin-top:12px">Load over time</div>'
+        + sparkline(loaded.map(function(r){ return { k:r.k, v:r.w }; }), {});
+    }
+  }
+
+  if(rows.length){
+    var u = unitDef(rows[rows.length-1].unit);
+    h += '<table class="ptable" style="margin-top:8px"><thead><tr><th>Date</th><th>Kit</th><th>Load</th>'
+      + '<th>Sets</th><th>'+esc(u.label.charAt(0).toUpperCase()+u.label.slice(1))+'</th></tr></thead><tbody>';
+    rows.slice().reverse().slice(0, 12).forEach(function(r){
+      h += '<tr><td>'+esc(fmtShort(r.k).replace(/^\w+ /,''))+'</td>'
+        + '<td style="color:var(--steel)">'+esc(r.eq||'—')+'</td>'
+        + '<td class="strong">'+(r.w ? r.w+' lb' : 'BW')+'</td>'
+        + '<td>'+r.sets+'</td><td>'+r.reps+'</td></tr>';
+    });
+    h += '</tbody></table>';
+    if(rows.length > 12) h += '<div class="footnote" style="margin-top:2px">Showing the last 12 of '+rows.length+'.</div>';
+  } else {
+    h += '<div class="footnote" style="margin-top:8px">No sets logged for this yet.</div>';
+  }
+
+  return h + '</div>';
+}
+
+function exerciseEditorHtml(name, m){
+  var mo = exMeta(name) || {};
+  var curDay = mo.day || dayGroupOf(name);
+  var chosen = (mo.muscles && mo.muscles.length) ? mo.muscles : m.primary;
+
+  var h = '<div class="exeditor">';
+  h += '<div class="edlbl">Which day does it belong to?</div><div class="edrow">';
+  DAY_CHOICES.forEach(function(dy){
+    h += '<button class="edchip'+(curDay===dy?' on':'')+'" data-act="exday" data-n="'+esc(name)+'" data-v="'+esc(dy)+'">'
+      + esc(dy)+'</button>';
+  });
+  h += '<button class="edchip'+(mo.day?'':' on')+'" data-act="exday" data-n="'+esc(name)+'" data-v="">Auto</button>';
+  h += '</div>';
+
+  h += '<div class="edlbl">Muscles worked — tap to add or remove</div><div class="edrow">';
+  MUSCLE_CHOICES.forEach(function(mu){
+    var on = chosen.indexOf(mu) > -1;
+    h += '<button class="edchip'+(on?' on':'')+'" data-act="exmus" data-n="'+esc(name)+'" data-v="'+esc(mu)+'">'
+      + esc(mu)+'</button>';
+  });
+  h += '</div>';
+
+  h += '<div class="edfoot">'
+    + (mo.day || (mo.muscles && mo.muscles.length)
+        ? '<button class="edreset" data-act="exreset" data-n="'+esc(name)+'">Back to automatic</button>'
+        : 'Leave these alone and the app works it out from the name.')
+    + '</div></div>';
+  return h;
+}
+
 
 function renderPlan(){
   var h = '';
@@ -4689,7 +5285,7 @@ view.addEventListener('click', function(e){
   var b = e.target.closest('[data-act]'); if(!b) return;
   var a = b.dataset.act, s = session(cur);
 
-  if(a==='day'){ flush(); cur = shiftKey(cur, +b.dataset.d); render(); }
+  if(a==='day'){ flush(); cur = shiftKey(isKey(cur)?cur:todayKey(), +b.dataset.d); render(); }
   else if(a==='addset'){
     var ia=find(s,b.dataset.id);
     ia.sets.push(null);
@@ -4898,6 +5494,7 @@ view.addEventListener('click', function(e){
   }
   else if(a==='planweek'){ planWeek = Math.max(-4, Math.min(4, planWeek + (+b.dataset.v))); render(); }
   else if(a==='planday'){
+    if(!isKey(b.dataset.k)) return;
     flush(); cur = b.dataset.k; tab = 'log';
     document.querySelectorAll('.tab').forEach(function(t){ t.setAttribute('aria-selected', t.dataset.tab==='log'); });
     render(); window.scrollTo(0,0);
@@ -4908,7 +5505,33 @@ view.addEventListener('click', function(e){
     var box = document.getElementById('sharebox');
     if(box){ box.select(); try { document.execCommand('copy'); toast('Copied'); } catch(e){ toast('Select and copy'); } }
   }
-  else if(a==='libopen'){ libOpen = (libOpen === b.dataset.n ? '' : b.dataset.n); render(); }
+  else if(a==='progview'){ progView = b.dataset.v; libOpen = ''; libEdit = ''; render(); }
+  else if(a==='exedit'){ libEdit = (libEdit === b.dataset.n ? '' : b.dataset.n); render(); }
+  else if(a==='exday'){
+    setExMeta(b.dataset.n, { day: b.dataset.v || null });
+    save(); render();
+  }
+  else if(a==='exmus'){
+    var nm = b.dataset.n, mu = b.dataset.v;
+    var mo = exMeta(nm) || {};
+    /* never name a local `cur` in here: this handler is one function, so a var
+       declaration anywhere inside it shadows the global day key for every branch */
+    var picked = (mo.muscles && mo.muscles.length) ? mo.muscles.slice() : musclesFor(nm).primary.slice();
+    var ix = picked.indexOf(mu);
+    if(ix > -1) picked.splice(ix, 1); else picked.push(mu);
+    setExMeta(nm, { muscles: picked.length ? picked : null });
+    save(); render();
+  }
+  else if(a==='exreset'){
+    state.exMeta = state.exMeta || {};
+    delete state.exMeta[String(b.dataset.n||'').toLowerCase()];
+    save(); render();
+  }
+  else if(a==='libopen'){
+    libOpen = (libOpen === b.dataset.n ? '' : b.dataset.n);
+    if(libOpen !== b.dataset.n) libEdit = '';
+    render();
+  }
   else if(a==='libtoggle'){
     setHidden(b.dataset.n, !isHidden(b.dataset.n));
     save(); render();
@@ -4919,11 +5542,11 @@ view.addEventListener('click', function(e){
     if(!bx){ return; }
     try {
       var incoming = JSON.parse(bx.value);
-      if(!incoming || !incoming.sessions) throw new Error('shape');
-      state = incoming; migrate(); pending = true; flush();
-      backupOpen = false; pickDate(); tab='log';
-      document.querySelectorAll('.tab').forEach(function(t){ t.setAttribute('aria-selected', t.dataset.tab==='log'); });
-      render(); toast('Restored');
+      backupOpen = false;
+      var res = applyRestore(incoming, 'before pasted restore');
+      if(res.ok) toast('Restored — ' + res.to + ' session' + (res.to===1?'':'s'));
+      else if(res.why === 'cancelled'){ backupOpen = true; render(); toast('Left your log alone'); }
+      else throw new Error('shape');
     } catch(err){ toast('That text is not a valid backup'); }
   }
   else if(a==='retryboot'){ boot(); }
@@ -4981,7 +5604,7 @@ view.addEventListener('click', function(e){
     if(f) f.value = b.dataset.n;
     addItem();
   }
-  else if(a==='open'){ cur = b.dataset.k; tab='log';
+  else if(a==='open'){ if(!isKey(b.dataset.k)) return; cur = b.dataset.k; tab='log';
     document.querySelectorAll('.tab').forEach(function(t){ t.setAttribute('aria-selected', t.dataset.tab==='log'); });
     render(); window.scrollTo(0,0);
   }
@@ -5003,13 +5626,20 @@ view.addEventListener('input', function(e){
   if(el.id === 'newname'){ renderSuggestions(el.value); return; }
   if(!a) return;
   var s = session(cur);
-  if(a==='set'){ var it=find(s, el.dataset.id); it.sets[+el.dataset.i] = el.value===''?null:+el.value; softStats(); save(); }
+  if(a==='set'){
+    var it=find(s, el.dataset.id);
+    it.sets[+el.dataset.i] = clampField(el, unitOf(it) === 'sec' ? 'sec' : 'reps', null);
+    softStats(); save();
+  }
   else if(a==='load'){
     var it3=find(s, el.dataset.id);
     if(!it3.loads) it3.loads = (it3.sets||[]).map(function(){ return +it3.weight||0; });
-    it3.loads[+el.dataset.i] = el.value===''?0:+el.value; softStats(); save();
+    it3.loads[+el.dataset.i] = clampField(el, 'load', 0) || 0; softStats(); save();
   }
-  else if(a==='f'){ var i2=find(s, el.dataset.id); i2[el.dataset.k] = el.value===''?0:+el.value; softStats(); save(); }
+  else if(a==='f'){
+    var i2=find(s, el.dataset.id);
+    i2[el.dataset.k] = clampField(el, el.dataset.k, 0) || 0; softStats(); save();
+  }
   else if(a==='notes'){ s.notes = el.value; save(); }
   else if(el.id === 'newname'){ renderSuggestions(el.value); }
   else if(a==='coach'){ s.coach = el.value; save(); }
@@ -5021,7 +5651,7 @@ view.addEventListener('input', function(e){
     if(g){
       g[el.dataset.k] = (el.dataset.k === 'split')
         ? el.value
-        : (el.value === '' ? 0 : +el.value);
+        : (clampField(el, el.dataset.k, 0) || 0);
       /* the legacy single-value fields stay in step so nothing else breaks */
       its.minutes = cardioMins(its);
       its.incline = its.segs[0].i; its.speed = its.segs[0].s;
@@ -5042,7 +5672,8 @@ view.addEventListener('input', function(e){
       /* typing a second digit past 5 in minutes rolls into the hours */
       if(el.dataset.k === 'sleepM' && parseInt(mEl.value, 10) > 59) mEl.value = '59';
     } else {
-      s[el.dataset.k] = el.value === '' ? '' : +el.value;
+      var rv = clampField(el, el.dataset.k, '');
+      s[el.dataset.k] = (rv === null ? '' : rv);
     }
     save();
     var box = document.querySelector('.recov .verdict'), v = recoveryVerdict(s);
@@ -5059,7 +5690,8 @@ view.addEventListener('change', function(e){
     ses.typeManual = !!el.value;      // blank returns it to automatic
     save(); render();
   }
-  else if(a==='eq'){ find(session(cur), el.dataset.id).eq = el.value; save(); }
+  else if(a==='eq'){ find(session(cur), el.dataset.id).eq = el.value; save(); render(); }
+  else if(a==='unitsel'){ find(session(cur), el.dataset.id).unit = el.value; save(); render(); }
   else if(a==='pickdate'){ if(el.value){ cur = el.value; render(); } }
   else if(a==='pick'){ progressPick = el.value; render(); }
 });
@@ -5072,14 +5704,12 @@ view.addEventListener('change', function(e){
   fr.onload = function(){
     try {
       var o = JSON.parse(fr.result);
-      if(!o || !o.sessions) throw new Error('shape');
-      pushSnap(JSON.stringify(state), 'before file restore');
-      state = o; state.seeded = true; migrate();
-      pending = true; flush();
-      pickDate(); tab='log';
-      document.querySelectorAll('.tab').forEach(function(t){ t.setAttribute('aria-selected', t.dataset.tab==='log'); });
-      render(); window.scrollTo(0,0); toast('Backup loaded');
+      var res = applyRestore(o, 'before file restore');
+      if(res.ok) toast('Backup loaded — ' + res.to + ' session' + (res.to===1?'':'s'));
+      else if(res.why === 'cancelled') toast('Left your log alone');
+      else throw new Error('shape');
     } catch(err){ toast('That file is not a valid backup'); }
+    e.target.value = '';      /* so picking the same file again still fires */
   };
   fr.readAsText(file);
 });
