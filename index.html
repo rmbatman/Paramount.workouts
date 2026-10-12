@@ -1149,43 +1149,57 @@ function cardioSummary(it){
 /* Every number typed on a phone goes through here. A stray digit used to be
    permanent: 999999 reps or a 1e9 load would set a personal record that then
    fed every future prescription for that movement, and a minus sign made the
-   volume chart negative. Out-of-range input is pulled back to the edge of what
-   is physically possible rather than stored. */
+   volume chart negative.
+
+   There is only a ceiling, never a floor. A floor is unusable on a field that
+   fires on every keystroke: a resting heart rate of 58 passes through "5" on
+   its way, and a minimum of 25 would rewrite that to 25 before the 8 arrived.
+   A too-small number is visible to her the moment she looks at the box and
+   cannot poison a record ladder; only the absurdly large ones can. */
 var LIMITS = {
-  reps:   { min:0, max:500   },   /* reps, lengths, metres, steps */
-  sec:    { min:0, max:3600  },   /* a one-hour hold is already generous */
-  load:   { min:0, max:2000  },   /* lb, per side if it is a per-side entry */
-  m:      { min:0, max:600   },   /* minutes on a machine */
-  i:      { min:0, max:40    },   /* incline % */
-  s:      { min:0, max:25    },   /* mph */
-  lvl:    { min:0, max:30    },   /* stairmaster / bike level */
-  spm:    { min:0, max:400   },   /* steps or strokes per minute */
-  dist:   { min:0, max:50000 },   /* metres rowed */
-  rpm:    { min:0, max:250   },
-  /* recovery and body measurements: a typo here skews the trend charts for weeks */
-  ready:  { min:0, max:100   },
-  rhr:    { min:25, max:200  },
-  hr:     { min:25, max:230  },
-  bw:     { min:50, max:600  },
-  waist:  { min:15, max:100  },
-  hips:   { min:15, max:100  },
-  generic:{ min:0, max:10000 }
+  reps:   { max:500   },   /* reps, lengths, metres, steps */
+  sec:    { max:3600  },   /* a one-hour hold is already generous */
+  load:   { max:2000  },   /* lb, per side if it is a per-side entry */
+  m:      { max:600   },   /* minutes on a machine */
+  i:      { max:40    },   /* incline % */
+  s:      { max:25    },   /* mph */
+  lvl:    { max:30    },   /* stairmaster / bike level */
+  spm:    { max:400   },   /* steps or strokes per minute */
+  dist:   { max:50000 },   /* metres rowed */
+  rpm:    { max:250   },
+  /* recovery and body measurements */
+  ready:  { max:100   },
+  rhr:    { max:250   },
+  hr:     { max:250   },
+  bw:     { max:1000  },
+  waist:  { max:100   },
+  hips:   { max:100   },
+  generic:{ max:10000 }
 };
 function clampNum(kind, raw){
   if(raw === '' || raw === null || raw === undefined) return null;
   var n = parseFloat(raw);
   if(!isFinite(n)) return null;
   var L = LIMITS[kind] || LIMITS.generic;
-  if(n < L.min) n = L.min;
+  if(n < 0) n = 0;
   if(n > L.max) n = L.max;
   return Math.round(n * 100) / 100;
 }
-/* writes the clamped value back into the box so she can see what was accepted */
+/* Only ever rewrites the box when she has typed past the ceiling, so a value
+   on its way to being finished is left exactly as she typed it — including a
+   trailing decimal point, which parseFloat would otherwise eat. */
 function clampField(el, kind, fallback){
-  var v = clampNum(kind, el.value);
-  if(v === null) return (fallback === undefined ? null : fallback);
-  if(String(v) !== String(el.value).trim()) el.value = v;
-  return v;
+  var typed = String(el.value).trim();
+  if(typed === '') return (fallback === undefined ? null : fallback);
+  var n = parseFloat(typed);
+  if(!isFinite(n)) return (fallback === undefined ? null : fallback);
+  var L = LIMITS[kind] || LIMITS.generic;
+  if(n > L.max || n < 0){
+    var fixed = clampNum(kind, typed);
+    el.value = fixed;
+    return fixed;
+  }
+  return Math.round(n * 100) / 100;
 }
 
 function loadAt(it, i){
