@@ -218,6 +218,30 @@ input.num:focus{outline:2px solid var(--brass);outline-offset:-1px;border-color:
   background:#F1F1EC;border-top:0;
 }
 .setchip input.setload:focus{color:var(--ink)}
+/* Effort chip. Blank and quiet by default so an unrated set does not look
+   unfinished; it only takes on colour once she has actually answered. The
+   colour runs cool-to-warm with how little was left in the tank, and the word
+   is always there as well, since colour alone cannot carry the meaning. */
+.eff{
+  display:block;width:56px;height:24px;margin-top:3px;
+  font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:.1em;
+  border:1px solid var(--rule);border-top:0;border-radius:0 0 2px 2px;
+  background:#F1F1EC;color:#A8ACA6;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.eff.blank{color:#BDC1BA}
+.eff:active{transform:translateY(1px)}
+.eff.r3{background:#E4EDE9;border-color:#A9C4BA;color:var(--pine);font-weight:600}
+.eff.r2{background:#DCE8E2;border-color:#7FA899;color:var(--pine-deep);font-weight:600}
+.eff.r1{background:#F6E9CC;border-color:var(--brass-lite);color:#7A5706;font-weight:600}
+.eff.r0{background:#F0DAD3;border-color:#C98972;color:var(--warn);font-weight:700}
+/* a quiet divider telling her which part of the gym the next few belong to */
+.zoneband{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--steel);
+  margin:14px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--rule);
+}
+.zoneband:first-child{margin-top:2px}
 .setbtns{display:flex;gap:6px}
 .setbtn{
   width:46px;height:46px;border:1px dashed var(--steel);background:transparent;
@@ -1373,7 +1397,7 @@ function applyRestore(incoming, label){
   state.seeded = true;
   migrate();
   pending = true; flush();
-  pickDate(); tab = 'log';
+  pickLatest(); tab = 'log';
   document.querySelectorAll('.tab').forEach(function(t){
     t.setAttribute('aria-selected', t.dataset.tab === 'log');
   });
@@ -2559,6 +2583,12 @@ function shareText(fromKey, toKey){
   var L = [], keys = Object.keys(state.sessions).sort()
     .filter(function(k){ return k >= fromKey && k <= toKey && (state.sessions[k].items||[]).length; });
   L.push('TRAINING LOG  ' + fmtShort(fromKey) + ' to ' + fmtShort(toKey));
+  var rated = keys.some(function(k){
+    return (state.sessions[k].items||[]).some(function(it){ return anyRir(it); });
+  });
+  if(rated){
+    L.push('Effort is reps left in reserve: easy = 3+ left, solid = 2, hard = 1, maxed = nothing left.');
+  }
   L.push('');
   keys.forEach(function(k){
     var s = state.sessions[k], st = sessionStats(s);
@@ -2583,7 +2613,8 @@ function shareText(fromKey, toKey){
       var su = unitDef(unitOf(it));
       L.push('   ' + it.name + (it.eq ? ' (' + it.eq + ')' : '') + ' \u2014 '
         + (su.k === 'reps' ? body : body + ' ' + su.one)
-        + (it.ss ? '  [superset ' + it.ss + ']' : ''));
+        + (it.ss ? '  [superset ' + it.ss + ']' : '')
+        + (anyRir(it) ? '  [effort: ' + effortTrail(it) + ']' : ''));
       if(it.setup) L.push('      setup: ' + it.setup);
       if(it.note)  L.push('      note: ' + it.note);
     });
@@ -2817,13 +2848,50 @@ function reviewSession(key){
     else if(newR < oldR) out.down.push(it.name+' '+oldR+' → '+newR+' reps at '+(newL||'bodyweight')+(newL?' lb':''));
     else out.stuck.push(it.name);
 
-    /* ready for more? */
-    var allTop = done.length >= 2 && done.every(function(r){ return +r >= 14; });
-    if(allTop && newL){
-      var step = (newL < 25) ? 2.5 : increment(it.eq || guessEquip(it.name, newL));
-      out.next.push(it.name+' → '+(newL+step)+' lb next time; '+done.join(', ')+' reps was comfortable');
-    } else if(allTop){
-      out.next.push(it.name+' → add resistance or slow the tempo; bodyweight is no longer challenging');
+    /* ready for more? Effort, where she gave it, answers this far better than
+       a rep count can — 14 reps with nothing left is not "comfortable". */
+    var rr = lastRir(it);
+    if(rr !== null){
+      var stepE = newL ? ((newL < 25) ? 2.5 : increment(it.eq || guessEquip(it.name, newL))) : 0;
+      if(rr >= 3 && newL){
+        out.next.push(it.name+' → '+(newL+stepE)+' lb next time; you finished with 3 or more left');
+      } else if(rr >= 3){
+        out.next.push(it.name+' → add resistance or slow the tempo; you had 3 or more left');
+      } else if(rr === 2 && newL){
+        out.next.push(it.name+' → stay at '+newL+' lb and add a rep to each set');
+      }
+    } else {
+      var allTop = done.length >= 2 && done.every(function(r){ return +r >= 14; });
+      if(allTop && newL){
+        var step = (newL < 25) ? 2.5 : increment(it.eq || guessEquip(it.name, newL));
+        out.next.push(it.name+' → '+(newL+step)+' lb next time; '+done.join(', ')+' reps was comfortable');
+      } else if(allTop){
+        out.next.push(it.name+' → add resistance or slow the tempo; bodyweight is no longer challenging');
+      }
+    }
+  });
+
+  /* Warnings get their own pass over the session, because the loop above bails
+     out early on holds and on anything with no history, and a first-ever
+     maxed-out hinge is exactly when she most wants to be told. */
+  (s.items||[]).forEach(function(it){
+    if(it.kind === 'cardio' || it.kind === 'prep' || it.kind === 'cool') return;
+    if(lastRir(it) !== 0) return;
+    var L = topLoad(it);
+    var streak = maxedStreak(refOf(it), key) + 1;
+    if(streak >= 2){
+      out.notes.push(it.name + ' has now maxed out ' + streak + ' sessions running at '
+        + (L ? L + ' lb' : 'bodyweight') + '. Take a notch off for a week rather than grinding it again.');
+    }
+    /* loaded hinging, squatting and carrying put the spine under the load;
+       a maxed plank or a maxed curl does not, so neither gets this */
+    var k = String(moveKey(it.name) || '');
+    var u = unitOf(it);
+    var spinal = /hinge|squat|lunge|legpress/.test(k)
+              || (it.kind !== 'hold' && (u === 'lengths' || u === 'm' || u === 'steps'));
+    if(spinal){
+      out.notes.push(it.name + ' went to failure and it loads your lower back. '
+        + 'End the set when the position starts to break, not when the rep does.');
     }
   });
 
@@ -2901,6 +2969,7 @@ function reviewHtml(key){
   if(nar.stalled.length) focus.push('Sitting still: ' + nar.stalled.join('; ') + '. Time to force the issue with a small jump.');
   if(nar.thin.length) focus.push('Only one set logged on ' + nar.thin.join(', ') + '.');
   if(focus.length) h += block('Where to put your attention', focus, 'warn');
+  if(r.notes.length) h += block('Worth watching', r.notes, 'warn');
 
   h += block('Records broken', r.prs, 'good');
   h += block('Moved forwards', r.up, 'good');
@@ -2944,6 +3013,9 @@ function reviewText(key){
   }
   if(nar.light.length){ L.push(''); L.push('TOO LIGHT: '+nar.light.join(', ')); }
   if(nar.stalled.length){ L.push('STALLED: '+nar.stalled.join('; ')); }
+  /* notes were being collected and then never printed — this is where the
+     maxed-out streaks and the back warnings surface */
+  if(r.notes.length){ L.push(''); L.push('WORTH WATCHING'); r.notes.forEach(function(t){ L.push('• '+t); }); }
   if(r.next.length){ L.push(''); L.push('NEXT TIME'); r.next.forEach(function(t){ L.push('• '+t); }); }
   return L.join('\n');
 }
@@ -2982,6 +3054,68 @@ function unitOf(it){
    not reps times pounds, and pretending otherwise distorts every number above it */
 function countsAsReps(it){
   return unitOf(it) === 'reps' && it.kind !== 'hold';
+}
+
+/* ============ effort per set ============ */
+/* Stored as reps in reserve — how many more she could have done — because that
+   is a question with a factual answer, where "how hard was that out of ten" is
+   a feeling that drifts with mood and sleep. 12 reps at 3 in reserve and 12 reps
+   at nothing left are the same row in the log and completely different
+   instructions, and until now the app could not tell them apart.
+
+   Blank is a real and expected value. Nothing prompts for this and nothing
+   nags; every reading below falls back to rep counts when it is missing. */
+var EFFORT = [
+  { rir:3, label:'Easy',  chip:'EASY',  blurb:'3 or more left in the tank' },
+  { rir:2, label:'Solid', chip:'SOLID', blurb:'about 2 left' },
+  { rir:1, label:'Hard',  chip:'HARD',  blurb:'1 left' },
+  { rir:0, label:'Maxed', chip:'MAX',   blurb:'nothing left, or form started to go' }
+];
+function effortDef(rir){
+  for(var i=0;i<EFFORT.length;i++) if(EFFORT[i].rir === rir) return EFFORT[i];
+  return null;
+}
+function rirAt(it, i){
+  if(!it || !it.rir) return null;
+  var v = it.rir[i];
+  return (v === 0 || v > 0) ? +v : null;
+}
+/* blank → Easy → Solid → Hard → Maxed → blank */
+function cycleRir(it, i){
+  if(!it.rir) it.rir = (it.sets||[]).map(function(){ return null; });
+  while(it.rir.length < (it.sets||[]).length) it.rir.push(null);
+  var cur = rirAt(it, i);
+  var order = [3,2,1,0];
+  if(cur === null) it.rir[i] = order[0];
+  else {
+    var at = order.indexOf(cur);
+    it.rir[i] = (at < 0 || at === order.length-1) ? null : order[at+1];
+  }
+  return it.rir[i];
+}
+/* the effort on the last set that actually has reps — the one that decides
+   whether the load goes up, since that is the set fatigue has caught up with */
+function lastRir(it){
+  if(!it || !it.rir) return null;
+  var found = null;
+  (it.sets||[]).forEach(function(r,i){
+    if(+r > 0 && rirAt(it,i) !== null) found = rirAt(it,i);
+  });
+  return found;
+}
+function anyRir(it){
+  return (it && it.rir) ? it.rir.some(function(v){ return v === 0 || v > 0; }) : false;
+}
+/* a compact read of a whole exercise entry, e.g. "easy → solid → maxed" */
+function effortTrail(it){
+  if(!anyRir(it)) return '';
+  var out = [];
+  (it.sets||[]).forEach(function(r,i){
+    if(!(+r > 0)) return;
+    var d = effortDef(rirAt(it,i));
+    out.push(d ? d.label.toLowerCase() : '—');
+  });
+  return out.join(' → ');
 }
 
 /* ============ history lookups, PRs, timers ============ */
@@ -3032,6 +3166,27 @@ function prevPerformance(ref, beforeKey){
     }
   }
   return null;
+}
+
+/* How many sessions in a row she has finished this movement with nothing left.
+   One maxed session is a good hard set; three in a row is a load she is
+   fighting rather than progressing on, and with a disc history that is worth
+   saying out loud before it becomes a flare-up. */
+function maxedStreak(ref, beforeKey){
+  var keys = Object.keys(state.sessions).filter(function(k){ return k < beforeKey; }).sort().reverse();
+  var run = 0;
+  for(var i=0;i<keys.length;i++){
+    var items = state.sessions[keys[i]].items || [];
+    var hit = null;
+    for(var j=0;j<items.length;j++){
+      var it = items[j];
+      if(matchesRef(it, ref) && (it.sets||[]).some(function(r){ return +r>0; })){ hit = it; break; }
+    }
+    if(!hit) continue;                 /* a day she did not do it does not break the run */
+    var r = lastRir(hit);
+    if(r === 0) run++; else break;     /* an unrated or easier session ends it */
+  }
+  return run;
 }
 
 function summarise(it){
@@ -3137,6 +3292,42 @@ function fmtClock(sec){
 /* ---- rest timer ---- */
 var rest = null, restTick = null, REST_DEFAULT = 90;
 
+/* Rest is set by what the movement asks of you, not by the clock being the same
+   for everything. A heavy pulldown taxes the whole system and wants two minutes;
+   a lateral raise is limited by one small muscle that recovers far faster; a
+   dead bug barely needs anything. The old flat 90 was doing both jobs badly,
+   and the plan text already said so — it printed "90-120 sec on the main lifts,
+   30-45 between core sets" while the timer ignored every word of it. */
+var REST_BY_ROLE = { main:120, acc:75, core:45, cardio:90 };
+function restSecsFor(it){
+  if(!it) return REST_DEFAULT;
+  if(it.kind === 'prep' || it.kind === 'cool' || it.kind === 'cardio') return 0;
+  var u = unitOf(it);
+  if(u === 'lengths' || u === 'm' || u === 'steps') return 90;   /* carries: grip, not system */
+  if(it.kind === 'hold') return 45;
+  return REST_BY_ROLE[roleOf(it.name)] || REST_DEFAULT;
+}
+/* A superset exists precisely so that you do not rest in the middle of it. The
+   app has always known which exercises are paired; the timer did not, so it
+   started a 90 second countdown between the two halves and undid the point. */
+function supersetPeers(s, it){
+  if(!it || !it.ss) return [];
+  return (s.items||[]).filter(function(x){ return x.ss === it.ss; });
+}
+function isLastOfSuperset(s, it){
+  var peers = supersetPeers(s, it);
+  if(peers.length < 2) return true;
+  return peers[peers.length-1].id === it.id;
+}
+/* How much the effort she logged should move the clock. Only applies when she
+   has actually rated the set; an unrated set gets the plain role default. */
+function restAdjustForRir(rir){
+  if(rir === 0) return 45;
+  if(rir === 1) return 20;
+  if(rir === 3) return -20;
+  return 0;
+}
+
 function beep(){
   try {
     var C = window.AudioContext || window.webkitAudioContext;
@@ -3149,11 +3340,19 @@ function beep(){
   try { if(navigator.vibrate) navigator.vibrate([120,80,120]); } catch(e){}
 }
 
-function startRest(secs){
-  rest = { end: Date.now() + (secs||REST_DEFAULT)*1000 };
+function startRest(secs, label, forId){
+  rest = { end: Date.now() + (secs||REST_DEFAULT)*1000, label:label||'', id:forId||'' };
   document.getElementById('rest').classList.add('show');
   if(restTick) clearInterval(restTick);
   restTick = setInterval(tickRest, 250);
+  tickRest();
+}
+/* she rates the set after she has written the reps down, so the clock is
+   already running by then — the rating nudges it rather than setting it */
+function nudgeRest(delta, label){
+  if(!rest || !delta) return;
+  rest.end = Math.max(Date.now() + 5000, rest.end + delta*1000);
+  if(label) rest.label = label;
   tickRest();
 }
 function tickRest(){
@@ -3161,6 +3360,8 @@ function tickRest(){
   var left = Math.round((rest.end - Date.now())/1000);
   var el = document.getElementById('rclock');
   if(el) el.textContent = left > 0 ? fmtClock(left) : 'Go';
+  var lb = document.querySelector('#rest .rlabel');
+  if(lb) lb.textContent = rest.label ? 'Rest · ' + rest.label : 'Rest';
   if(left <= 0){
     clearInterval(restTick); restTick = null;
     beep();
@@ -3639,6 +3840,27 @@ function prescribe(ref, mode){
   var it = prev.it, L = topLoad(it), eq = it.eq || eqGuess;
   if(unitOf(it) !== 'reps'){
     var cu = unitDef(unitOf(it));
+    /* carries and holds progress by distance or time, not reps — but effort
+       still decides which of the two to add, and a maxed carry is exactly the
+       situation worth flagging, since the load is held across her whole spine */
+    var cr = lastRir(it);
+    if(cr !== null){
+      if(cr >= 3){
+        return { load:L || null, eq:eq, ps:!!it.ps, rir:cr,
+                 why: L ? ('go up from ' + L + ' lb — you had 3 or more left in you')
+                        : ('add ' + cu.label + ' or load it — 3 or more left in you') };
+      }
+      if(cr === 0){
+        return { load:L || null, eq:eq, ps:!!it.ps, rir:cr,
+                 why: L ? ('hold ' + L + ' lb and keep the ' + cu.label + ' where they are')
+                        : ('keep the ' + cu.label + ' where they are'),
+                 flag:'You maxed this out last time. It loads your lower back, so stop the set '
+                    + 'when the position starts to break rather than pushing the last rep.' };
+      }
+      return { load:L || null, eq:eq, ps:!!it.ps, rir:cr,
+               why: L ? ('stay at ' + L + ' lb and add ' + cu.label)
+                      : ('add ' + cu.label + ' before you add load') };
+    }
     return { load:L || null, eq:eq, ps:!!it.ps,
              why: L ? ('carry ' + L + ' lb and add ' + cu.label + ' before you add weight')
                     : ('build the ' + cu.label + ' up before adding load') };
@@ -3676,10 +3898,46 @@ function prescribe(ref, mode){
     return { load:out, eq:eq, ps:!!it.ps, why:why, assisted:true };
   }
 
+  /* Effort, where she recorded it, outranks the rep count — because the rep
+     count on its own is ambiguous. Twelve reps with three left in the tank
+     means the load is too light; twelve reps with nothing left means the load
+     is exactly right and reading it as "too light" would be the wrong call in
+     the most consequential direction. */
+  var rir = lastRir(it);
   if(mode === 'easy'){
     out = roundTo(L*0.85, step);
     why = 'eased back from '+L+' lb while your back settles';
-  } else if(top >= 15){
+    return { load:out, eq:eq, ps:!!it.ps, why:why };
+  }
+  if(rir !== null){
+    var runs = (rir === 0) ? maxedStreak(wantEq ? { name:name, eq:wantEq } : name, horizon) : 0;
+    if(rir >= 3){
+      out = bump(top >= 12 ? 1.10 : 1.05);
+      why = top + ' reps at ' + L + ' lb' + kitNote + ' with 3 or more still in you — that is too light';
+    } else if(rir === 2){
+      out = L;
+      why = 'hold ' + L + ' lb' + kitNote + ' and add a rep — you finished with about 2 left';
+    } else if(rir === 1){
+      out = L;
+      why = 'repeat ' + L + ' lb × ' + top + kitNote + ' — one rep left in the tank is exactly the right zone';
+    } else {
+      if(runs >= 2){
+        out = Math.max(step, roundTo(L*0.92, step));
+        why = runs + ' sessions in a row maxed out at ' + L + ' lb' + kitNote
+            + ' — come down a notch for a week, then build back';
+      } else {
+        out = L;
+        why = 'hold ' + L + ' lb' + kitNote + ' — you had nothing left last time, so bank the reps before adding weight';
+      }
+    }
+    var fl = (rir === 0 && /hinge|squat|lunge|legpress/.test(String(moveKey(name)||''))) || (rir === 0 && unitOf(it) !== 'reps')
+      ? 'You maxed this out last time. It loads your lower back, so stop the set when the position starts to break rather than pushing the last rep.'
+      : '';
+    return { load:out, eq:eq, ps:!!it.ps, why:why, rir:rir, flag:fl };
+  }
+
+  /* no effort logged — fall back to rep counts, which is all the app used to have */
+  if(top >= 15){
     out = bump(1.10);
     why = 'you got '+top+' clean reps at '+L+' lb'+kitNote+' — that is too light';
   } else if(top >= 12){
@@ -3776,17 +4034,10 @@ function designCardioDay(opts, mode, flags){
   var fresh = cores.filter(function(c){ return recent.indexOf(c.n) < 0; });
   if(fresh.length >= coreSlots) cores = fresh;
 
-  var chosen = [], famUsed = {};
-  cores.forEach(function(c){
-    if(chosen.length >= coreSlots) return;
-    var f = c.fam || 'other';
-    if(famUsed[f]) return;
-    famUsed[f] = 1; chosen.push(c);
-  });
-  cores.forEach(function(c){
-    if(chosen.length >= coreSlots) return;
-    if(chosen.indexOf(c) < 0) chosen.push(c);
-  });
+  /* one per family, through the shared picker — the old version fell back to
+     "anything left" once the families ran out, which let her own logged core
+     work (which carries no family of its own) stack up as near-duplicates */
+  var chosen = pickDistinct(cores, coreSlots, {});
 
   chosen.forEach(function(c){
     var sets = mode === 'easy' ? 2 : 3;
@@ -3809,6 +4060,217 @@ function designCardioDay(opts, mode, flags){
       + 'in the one direction it likes least. Everything above trains the same muscles with your spine supported.',
     lastDone: lastTrained('Cardio & core')
   };
+}
+
+/* ============ where in the gym a movement happens ============ */
+/* Paramount is small, but a plan that sends her mat → cables → dumbbells →
+   cables → mat spends the hour walking and re-queueing for kit. Her own
+   routine is already zoned: light cardio, warm up, floor and compound work
+   while she is on the mat, then the machines or the free weights. The planner
+   now follows that instead of cutting across it. */
+var ZONE_LABEL = {
+  cardio:   'Cardio machines',
+  mat:      'Mat & floor',
+  free:     'Free weights',
+  machines: 'Machines',
+  cable:    'Cables'
+};
+function zoneOf(name, eq){
+  var n = String(name || '').toLowerCase();
+  var e = String(eq || '').toLowerCase();
+
+  if(/treadmill|stairmaster|stair ?master|rowing machine|rower|bike|cycle|incline walk|elliptical/.test(n)) return 'cardio';
+
+  /* Done on the floor whatever she is holding. A dead bug with a dumbbell is
+     still a dead bug on the mat, so equipment does not move these. */
+  if(/dead ?bug|bird ?dog|plank|bear |bear$|crawl|hollow|roll ?out|glute bridge|hip thrust|clam|crunch|sit ?up|leg raise|flutter|jack ?knife|stretch|foam|cat ?cow|wall sit/.test(n)) return 'mat';
+
+  /* Hanging and bar work lives at the rack and the assisted machine. */
+  if(/dead ?hang|bar hang|pull ?up|chin ?up|\bdip\b|dips/.test(n)) return 'machines';
+
+  /* Position-flexible work: a Pallof press is at the cable stack, the band
+     version is on the mat. Here the kit decides, not the name. */
+  if(/pallof|woodchop|wood chop|russian twist|anti.?rot/.test(n)){
+    if(e === 'cable' || /cable/.test(n)) return 'cable';
+    return 'mat';
+  }
+  if(e === 'band' || /resistance band|band /.test(n)) return 'mat';
+
+  if(e === 'cable' || /cable|crossover|pushdown|pull ?down|rope |face pull/.test(n)) return 'cable';
+  if(e === 'machine'
+     || /machine|hack |smith|assisted|leg press|leg extension|leg curl|abduction|adduction|pec deck|chest supported/.test(n)) return 'machines';
+  if(/dumbbell|barbell|kettle ?ba?ll?|kettlebell|\bdb\b|weight plate|goblet|arnold|zottman|preacher|farmer|suitcase|waiter/.test(n)
+     || /dumbbell|barbell|kettlebell|weight plate/.test(e)) return 'free';
+
+  /* bodyweight work she does on or beside the mat */
+  if(/push ?up|squat|lunge|step ?up|carry|back extension|calf|bridge|march/.test(n)) return 'mat';
+  return 'free';
+}
+/* The zone a planned block will actually be performed in. */
+function blockZone(b){ return zoneOf(b.name || b.n, b.eq || ''); }
+
+/* Her stated flow: cardio, then the mat, then whichever of machines / free
+   weights / cables the session leans on. Braced core stays at the end whatever
+   zone it is in — a trunk fatigued before the heavy work is the one thing worth
+   walking back across the gym for, given the disc. */
+function orderByZone(blocks){
+  var count = {}, mains = {};
+  blocks.forEach(function(b){
+    if(b.role === 'core') return;
+    var z = blockZone(b);
+    if(z === 'cardio' || z === 'mat') return;
+    count[z] = (count[z] || 0) + 1;
+    if(b.role === 'main') mains[z] = (mains[z] || 0) + 1;
+  });
+  /* The zone holding the heavy compound work comes first, then the busiest.
+     Grouping the session by area saves walking, but not at the price of doing
+     the most demanding and most technical lift last, on a tired trunk. */
+  /* When two zones both hold a main lift, the free weights go first: a goblet
+     squat or an RDL is unsupported and loads the spine, where a leg press has
+     a seat and a back pad doing part of the job. The unsupported one is the
+     one worth doing fresh. */
+  var ZONE_TIE = { free:0, machines:1, cable:2 };
+  var tail = Object.keys(count).sort(function(a, c){
+    var ma = mains[a] ? 1 : 0, mc = mains[c] ? 1 : 0;
+    if(ma !== mc) return mc - ma;
+    /* not `ZONE_TIE[a] || 9` — free weights are 0, and 0 is falsy */
+    if(ma && mc){
+      var ta = ZONE_TIE[a] === undefined ? 9 : ZONE_TIE[a];
+      var tc = ZONE_TIE[c] === undefined ? 9 : ZONE_TIE[c];
+      return ta - tc;
+    }
+    return count[c] - count[a] || (a < c ? -1 : 1);
+  });
+  function zoneRank(z){
+    if(z === 'cardio') return 0;
+    if(z === 'mat') return 1;
+    var i = tail.indexOf(z);
+    return 10 + (i < 0 ? 9 : i);
+  }
+  var ROLE_ORDER = { main:0, acc:1, core:2, cardio:0 };
+  function seq(list, fn){
+    return list.map(function(b, i){ return { b:b, i:i, r:fn(b) }; })
+               .sort(function(a, c){ return a.r - c.r || a.i - c.i; })
+               .map(function(x){ return x.b; });
+  }
+  var body = seq(blocks.filter(function(b){ return b.role !== 'core'; }), function(b){
+    return zoneRank(blockZone(b)) * 10
+         + (ROLE_ORDER[b.role] !== undefined ? ROLE_ORDER[b.role] : 1);
+  });
+  /* Braced core always finishes the session — a trunk tired before the heavy
+     work is the one thing worth walking for, given the disc. But the core
+     block starts in whichever area the session just ended in, so it picks up
+     where she already is rather than sending her back for one Pallof press. */
+  var endZone = body.length ? blockZone(body[body.length - 1]) : '';
+  var core = seq(blocks.filter(function(b){ return b.role === 'core'; }), function(b){
+    var z = blockZone(b);
+    return (z === endZone ? 0 : 1) * 100 + zoneRank(z);
+  });
+  return body.concat(core);
+}
+
+/* A superset is only a time saver if both halves are within reach of each
+   other. The pools pair movements by muscle without knowing where the kit
+   lives, so a pair that straddles two zones gets unpaired here, and adjacent
+   accessories that share a zone get paired instead. */
+function repairSupersets(blocks){
+  var groups = {};
+  blocks.forEach(function(b){ if(b.ss) (groups[b.ss] = groups[b.ss] || []).push(b); });
+  Object.keys(groups).forEach(function(g){
+    var mem = groups[g];
+    var zs = {};
+    mem.forEach(function(b){ zs[blockZone(b)] = 1; });
+    /* zone ordering can leave a pool-assigned pair separated by a third
+       exercise, which is not a superset any more — drop those too */
+    var idx = mem.map(function(b){ return blocks.indexOf(b); });
+    var spread = Math.max.apply(null, idx) - Math.min.apply(null, idx);
+    if(mem.length < 2 || Object.keys(zs).length > 1 || spread !== mem.length - 1){
+      mem.forEach(function(b){ b.ss = ''; });
+    }
+  });
+  var tag = 'A', used = {};
+  blocks.forEach(function(b){ if(b.ss) used[b.ss] = 1; });
+  while(used[tag]) tag = String.fromCharCode(tag.charCodeAt(0) + 1);
+  for(var i = 0; i < blocks.length - 1; i++){
+    var a = blocks[i], c = blocks[i+1];
+    if(a.ss || c.ss) continue;
+    if(a.role !== 'acc' || c.role !== 'acc') continue;
+    if(blockZone(a) !== blockZone(c)) continue;
+    a.ss = tag; c.ss = tag;
+    tag = String.fromCharCode(tag.charCodeAt(0) + 1);
+    i++;
+  }
+  return blocks;
+}
+
+/* ============ keeping a plan varied ============ */
+/* Every movement pattern an exercise trains. A hybrid trains both of its
+   halves, so "bicep curl to overhead press" clashes with a plain curl AND
+   with a press, and should not be programmed next to either. */
+function patternsOf(name){
+  var hk = hybridKeys(name);
+  if(hk && hk.length) return hk.map(String);
+  var k = moveKey(name);
+  /* unclassified movements are unique to themselves rather than all one blob,
+     so two of them never read as twins just because neither has a key */
+  return k ? [String(k)] : ['x:' + String(name||'').toLowerCase()];
+}
+
+/* Core work needs finer granularity than a movement key gives: a Pallof press,
+   a dead bug and a bear crawl are all `core`, but they are genuinely different
+   exercises. The curated pool carries a family; anything she logged herself
+   does not, so it gets one guessed from the name. */
+function coreFamily(x){
+  if(x && x.fam) return x.fam;
+  var n = String((x && x.n) || x || '').toLowerCase();
+  if(/pallof|figure ?8|woodchop|wood chop|russian twist|oblique|anti.?rot/.test(n)) return 'antirot';
+  if(/dead ?bug|bird ?dog|roll ?out|ab wheel|hollow|anti.?ext/.test(n)) return 'antiext';
+  if(/bear/.test(n)) return 'bear';
+  if(/carry|carries|farmer|suitcase|waiter/.test(n)) return 'carry';
+  if(/plank/.test(n)) return 'plank';
+  if(/bridge|hip thrust/.test(n)) return 'bridge';
+  if(/crunch|sit ?up|leg raise|flutter|jack ?knife|v-?up|toe touch/.test(n)) return 'flexion';
+  return 'core:' + n;
+}
+
+/* What makes two entries count as the same thing for planning purposes. */
+function dedupeKeys(x){
+  if(x && x.role === 'core') return ['fam:' + coreFamily(x)];
+  return patternsOf(x.n);
+}
+
+/* The single selection pass used by both the strength and the cardio designer.
+   Region is a soft limit — relaxed to fill out a short session. The dedupe key
+   is a hard limit and is never relaxed, because relaxing it is exactly what
+   put five different bicep curls into one pull plan: the old top-up loop
+   ignored the caps entirely, and the pool's long tail is full of near-twins. */
+function pickDistinct(list, limit, opts){
+  opts = opts || {};
+  var caps = opts.regionCap || {};
+  var picks = [], usedKey = {}, regionCount = {};
+  function open(x){
+    var ks = dedupeKeys(x);
+    for(var i=0;i<ks.length;i++) if(usedKey[ks[i]]) return false;
+    return true;
+  }
+  function take(x){
+    dedupeKeys(x).forEach(function(k){ usedKey[k] = 1; });
+    var r = regionOf(x.n);
+    regionCount[r] = (regionCount[r] || 0) + 1;
+    picks.push(x);
+  }
+  list.forEach(function(x){                       /* every limit honoured */
+    if(picks.length >= limit || !open(x)) return;
+    var cap = caps[x.role] !== undefined ? caps[x.role]
+            : (caps.other !== undefined ? caps.other : 99);
+    if((regionCount[regionOf(x.n)] || 0) >= cap) return;
+    take(x);
+  });
+  list.forEach(function(x){                       /* region relaxed, never the pattern */
+    if(picks.length >= limit || !open(x)) return;
+    take(x);
+  });
+  return picks;
 }
 
 function designSession(opts){
@@ -3859,24 +4321,17 @@ function designSession(opts){
   var cardio = mins >= 60 ? 15 : (mins >= 45 ? 10 : 5);
   var perEx = mode === 'hard' ? 4.5 : 4;
   var room = Math.max(3, Math.floor((mins - warm - cardio) / perEx));
-  var picks = [], regionCount = {};
-  pool.forEach(function(x){
-    if(picks.length >= room) return;
-    var rg = regionOf(x.n);
-    var cap = (x.role === 'core') ? 1 : 2;
-    if((regionCount[rg]||0) >= cap) return;
-    regionCount[rg] = (regionCount[rg]||0) + 1;
-    picks.push(x);
-  });
-  if(picks.length < Math.min(room, pool.length)){          /* top up if the cap was too tight */
-    pool.forEach(function(x){
-      if(picks.length >= room) return;
-      if(picks.indexOf(x) < 0) picks.push(x);
-    });
-  }
-  /* always finish on a core movement when there is space for one */
+  var picks = pickDistinct(pool, room, { regionCap: { core:1, other:2 } });
+
+  /* always finish on a core movement when there is space for one, and pick one
+     that does not repeat anything already in the plan */
   if(picks.length >= 4 && !picks.some(function(x){ return x.role === 'core'; }) && cores.length){
-    picks[picks.length-1] = cores[0];
+    var head = picks.slice(0, picks.length - 1), taken = {};
+    head.forEach(function(x){ dedupeKeys(x).forEach(function(k){ taken[k] = 1; }); });
+    var core1 = cores.filter(function(c){
+      return dedupeKeys(c).every(function(k){ return !taken[k]; });
+    })[0];
+    if(core1) picks = head.concat([core1]);
   }
 
   var blocks = picks.map(function(x, i){
@@ -3888,6 +4343,9 @@ function designSession(opts){
     };
   });
 
+  /* group the session by where in the gym it happens, then fix up the pairs */
+  blocks = repairSupersets(orderByZone(blocks));
+
   var totalSets = blocks.reduce(function(a,b){ return a + b.sets; }, 0);
   var est = warm + cardio + Math.round(blocks.reduce(function(a,b){
     return a + b.sets * (b.role === 'main' ? 1.6 : 1.2); }, 0));
@@ -3896,8 +4354,9 @@ function designSession(opts){
     focus:focus, mode:mode, flags:flags, blocks:blocks, warm:warm, cardio:cardio,
     variant:v, pool:pool,
     totalSets:totalSets, est:est,
-    rest: mode === 'hard' ? '90-120 sec on the main lifts, 60 sec on the rest'
-                          : '60-90 sec, and less on the paired exercises',
+    /* matches what the timer actually counts — see REST_BY_ROLE */
+    rest: '2 min after the main lifts, 75 sec on accessories, 45 sec on core. '
+        + 'Nothing in the middle of a superset.',
     lastDone: lastTrained(focus)
   };
 }
@@ -4537,6 +4996,14 @@ function renderLog(){
           + '<input inputmode="numeric" placeholder="'+esc(ud.one)+'" value="'+(r?r:'')+'" data-act="set" data-id="'+it.id+'" data-i="'+si+'" aria-label="Set '+(si+1)+' '+esc(ud.label)+'">'
           + (it.kind==='hold' ? '' :
              '<input class="setload" inputmode="decimal" placeholder="BW" value="'+(loadAt(it,si)||'')+'" data-act="load" data-id="'+it.id+'" data-i="'+si+'" aria-label="Set '+(si+1)+' load in pounds">')
+          + (function(){
+              var rv = rirAt(it, si), ed = effortDef(rv);
+              return '<button class="eff'+(ed ? ' r'+rv : ' blank')+'" data-act="effort"'
+                + ' data-id="'+it.id+'" data-i="'+si+'"'
+                + ' title="'+(ed ? esc(ed.label+' — '+ed.blurb) : 'How hard was this set? Optional')+'"'
+                + ' aria-label="Effort for set '+(si+1)+(ed ? ', currently '+esc(ed.label) : ', not set')+'">'
+                + (ed ? esc(ed.chip) : 'EFFORT') + '</button>';
+            })()
           + '</div>';
       });
       h += '<div class="setbtns">'
@@ -5003,7 +5470,7 @@ function exerciseDetailHtml(x){
       var reps = done.reduce(function(a,y){ return a + y.r; }, 0);
       rows.push({ k:k, w:topLoad(it), sets:done.length, reps:reps,
                   vol:done.reduce(function(a,y){ return a + y.r * y.l; }, 0),
-                  eq:eqOf(it), unit:unitOf(it),
+                  eq:eqOf(it), unit:unitOf(it), trail:effortTrail(it), rir:lastRir(it),
                   best:Math.max.apply(null, done.map(function(y){ return y.r; })) });
     });
   });
@@ -5018,16 +5485,24 @@ function exerciseDetailHtml(x){
 
   if(rows.length){
     var u = unitDef(rows[rows.length-1].unit);
+    var anyEffort = rows.some(function(r){ return !!r.trail; });
     h += '<table class="ptable" style="margin-top:8px"><thead><tr><th>Date</th><th>Kit</th><th>Load</th>'
-      + '<th>Sets</th><th>'+esc(u.label.charAt(0).toUpperCase()+u.label.slice(1))+'</th></tr></thead><tbody>';
+      + '<th>Sets</th><th>'+esc(u.label.charAt(0).toUpperCase()+u.label.slice(1))+'</th>'
+      + (anyEffort ? '<th>Effort</th>' : '') + '</tr></thead><tbody>';
     rows.slice().reverse().slice(0, 12).forEach(function(r){
       h += '<tr><td>'+esc(fmtShort(r.k).replace(/^\w+ /,''))+'</td>'
         + '<td style="color:var(--steel)">'+esc(r.eq||'—')+'</td>'
         + '<td class="strong">'+(r.w ? r.w+' lb' : 'BW')+'</td>'
-        + '<td>'+r.sets+'</td><td>'+r.reps+'</td></tr>';
+        + '<td>'+r.sets+'</td><td>'+r.reps+'</td>'
+        + (anyEffort ? '<td style="color:var(--steel);font-size:10.5px">'+esc(r.trail||'—')+'</td>' : '')
+        + '</tr>';
     });
     h += '</tbody></table>';
     if(rows.length > 12) h += '<div class="footnote" style="margin-top:2px">Showing the last 12 of '+rows.length+'.</div>';
+    if(!anyEffort){
+      h += '<div class="footnote" style="margin-top:2px">No effort logged for this yet. Tap EFFORT under any set '
+        + 'and the weight suggestions start reading how hard it actually was, not just how many reps you got.</div>';
+    }
   } else {
     h += '<div class="footnote" style="margin-top:8px">No sets logged for this yet.</div>';
   }
@@ -5111,12 +5586,19 @@ function renderPlan(){
           : 'Just enough to raise your temperature. Save the real walking for the end.')
       + '</div></div></div>';
 
+    var lastZone = '';
     r.blocks.forEach(function(b, i){
       var dose = b.dose ? b.dose
         : (b.sets + ' \u00d7 ' + b.reps
            + (b.load === null ? ' \u2014 find your weight'
               : (b.load ? ' @ ' + b.load + ' lb' + (b.ps ? ' per side' : '') : ' @ bodyweight')));
       var open = (rxOpen === b.name);
+      /* the session is grouped by where in the gym it happens, so say where */
+      var z = blockZone(b);
+      if(z !== lastZone){
+        lastZone = z;
+        h += '<div class="zoneband">' + esc(ZONE_LABEL[z] || z) + '</div>';
+      }
       h += '<div class="rxrow">'
         + '<span class="rxn">'+pad(i+1)+'</span>'
         + '<button class="rxmain" data-act="rxform" data-n="'+esc(b.name)+'" aria-expanded="'+open+'">'
@@ -5359,6 +5841,22 @@ view.addEventListener('click', function(e){
   else if(a==='holdstart'){ startHold(b.dataset.id, +b.dataset.i); }
   else if(a==='holdstop'){ stopHold(false); }
   else if(a==='ps'){ var ip=find(s,b.dataset.id); ip.ps = !ip.ps; save(); render(); }
+  else if(a==='effort'){
+    var ie = find(s, b.dataset.id);
+    if(!ie) return;
+    var slot = +b.dataset.i;
+    var now = cycleRir(ie, slot);
+    /* if she is mid-rest on this exercise, the rating moves the clock */
+    if(rest && rest.id === ie.id && now !== null){
+      var d = effortDef(now);
+      nudgeRest(restAdjustForRir(now), d ? d.label.toLowerCase() : '');
+    }
+    save(); render();
+    if(now !== null){
+      var de = effortDef(now);
+      toast(de.label + ' — ' + de.blurb);
+    }
+  }
   else if(a==='ss'){
     var itm = find(s, b.dataset.id), seq = ['','A','B','C','D'];
     itm.ss = seq[(seq.indexOf(itm.ss||'')+1) % seq.length];
@@ -5582,7 +6080,7 @@ view.addEventListener('click', function(e){
   else if(a==='rebuild'){
     var n = restoreSeed(false);
     pending = true; flush();
-    pickDate(); tab='log';
+    pickLatest(); tab='log';
     document.querySelectorAll('.tab').forEach(function(t){ t.setAttribute('aria-selected', t.dataset.tab==='log'); });
     render(); window.scrollTo(0,0);
     toast(n ? n+' sessions restored' : 'Nothing was missing');
@@ -5591,14 +6089,12 @@ view.addEventListener('click', function(e){
     var sn = snaps[+b.dataset.i];
     if(!sn) return;
     try {
-      var o = JSON.parse(sn.raw);
-      if(!o || !o.sessions) throw new Error('shape');
-      pushSnap(JSON.stringify(state), 'before restore');
-      state = o; state.seeded = true; migrate();
-      pending = true; flush();
-      pickDate(); tab='log';
-      document.querySelectorAll('.tab').forEach(function(t){ t.setAttribute('aria-selected', t.dataset.tab==='log'); });
-      render(); window.scrollTo(0,0); toast('Restored');
+      /* through applyRestore like every other restore route, so this one also
+         snapshots first and warns before replacing a fuller log with a thinner */
+      var res = applyRestore(JSON.parse(sn.raw), 'before snapshot restore');
+      if(res.ok) toast('Restored \u2014 ' + res.to + ' session' + (res.to===1?'':'s'));
+      else if(res.why === 'cancelled') toast('Left your log alone');
+      else throw new Error('shape');
     } catch(e){ toast('That copy could not be read'); }
   }
   else if(a==='paste'){ pasteOpen = true; render();
@@ -5734,7 +6230,20 @@ view.addEventListener('focusout', function(e){
   flush();
   if(t.dataset.act === 'setupval'){ openSetup = ''; render(); return; }
   if(t.dataset.act === 'set' && cur === todayKey() && +t.value > 0 && !rest){
-    startRest(REST_DEFAULT);
+    var s = session(cur), it = find(s, t.dataset.id);
+    if(!it) return;
+    /* mid-superset: she should be walking to the paired exercise, not standing still */
+    if(!isLastOfSuperset(s, it)) return;
+    var secs = restSecsFor(it);
+    if(!secs) return;
+    var role = roleOf(it.name), u = unitOf(it);
+    var label = it.ss ? 'after the pair'
+      : (u === 'lengths' || u === 'm' || u === 'steps') ? 'carry'
+      : it.kind === 'hold' ? 'hold'
+      : role === 'main' ? 'main lift'
+      : role === 'core' ? 'core'
+      : 'accessory';
+    startRest(secs, label, it.id);
   }
 });
 
@@ -5873,9 +6382,16 @@ function boot(){
   }); });
 }
 
-function pickDate(){
+/* Opening the app lands on today, full stop. It used to open on the last day
+   she logged, which meant walking into the gym in November and being shown
+   October — and worse, the first set of the day going into the wrong date. */
+function pickDate(){ cur = todayKey(); }
+
+/* The one exception: straight after a restore, show her the most recent day
+   that has anything in it, so she can see her data came back. */
+function pickLatest(){
   var logged = Object.keys(state.sessions).filter(function(k){
-    return (state.sessions[k].items||[]).length; }).sort();
+    return isKey(k) && (state.sessions[k].items||[]).length; }).sort();
   cur = logged.length ? logged[logged.length-1] : todayKey();
 }
 
