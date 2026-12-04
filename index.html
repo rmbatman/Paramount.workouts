@@ -1152,18 +1152,7 @@ select.picker{
   letter-spacing:.05em;text-transform:uppercase;color:var(--pine);margin-bottom:5px}
 .whycard.gain h3{color:#8A6512}
 .whycard p{font-size:14.5px;line-height:1.55;color:#33383C}
-.plan{background:var(--paper);border:1px solid var(--rule);border-radius:2px;
-  padding:14px;margin-bottom:10px}
-.plan h3{
-  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px;
-  letter-spacing:.06em;text-transform:uppercase;
-}
-.plan .tagline{
-  font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--brass);margin:3px 0 9px;
-}
-.plan ol{margin:0 0 12px 18px;font-size:15px;color:#33383C}
-.plan li{padding:1.5px 0}
+/* .plan / .tagline went with the fixed rotation templates */
 .footnote{font-size:13.5px;color:var(--steel);line-height:1.5;margin-top:14px}
 .toast{
   position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(80px);
@@ -1210,6 +1199,7 @@ var progressPick = '';
 var pasteOpen = false;
 var openForm = '';
 var backupOpen = false;
+var mergeNote = null;   /* dates where a merge had to choose between two versions */
 var libOpen = '';
 var libEdit = '', barsOpen = false;
 var progView = 'trends';
@@ -1223,6 +1213,16 @@ var openSetup = '';
 var nextOpen = false;
 var insertAt = '';
 var rxFocus = 'auto', rxMin = 45, rxMode = 'steady', rxPlan = null, rxOpen = '', rxVariant = 0, rxSwapAt = -1;
+/* Re-run the designer at the current settings, but only once a plan exists:
+   before that there is nothing on screen to keep in step, and building one
+   unasked would pre-empt the choice she is still making. */
+function rxRebuild(){
+  if(rxPlan){
+    rxPlan = designSession({ focus:rxFocus, minutes:rxMin, mode:rxMode, variant:rxVariant });
+    rxOpen = ''; rxSwapAt = -1;
+  }
+  render();
+}
 var histOpen = {}, libGroup = '';
 var saveTimer = null;
 
@@ -1249,19 +1249,6 @@ var LIBRARY = [
 /* cardio */ 'Treadmill','Incline walk','Stationary bike','Stairmaster','Rowing machine'];
 
 var CARDIO_WORDS = ['treadmill','walk','bike','stair','rowing machine','row erg','rower','elliptical','run','cardio'];
-
-var PLANS = [
-  {name:'Pull', tag:'Day 1 · back, rear delts, biceps',
-   items:['Lat pull down','Seated row','Chest supported row','Face pull','Cable bicep curl','Back extension','Plank']},
-  {name:'Legs — quad', tag:'Day 2 · no spinal loading',
-   items:['Leg press','Hack squat','Leg extension','Seated leg curl','Standing calf raise','Bird dog']},
-  {name:'Push', tag:'Day 3 · chest, shoulders, triceps',
-   items:['Chest press machine','Incline chest press','Shoulder press machine','Lateral raise','Cable tricep pull down','Pushups on knee','Dead bug']},
-  {name:'Legs — hamstring/glute', tag:'Day 4 · posterior chain',
-   items:['Seated leg curl','Glute kickback machine','Hip abduction','Leg press','Standing calf raise','Pallof press']},
-  {name:'Full body', tag:'Day 5 · one compound per pattern',
-   items:['Lat pull down','Chest press machine','Leg press','Seated row','Shoulder press machine','Back extension','Plank']}
-];
 
 /* ============ helpers ============ */
 function pad(n){ return (n<10?'0':'')+n; }
@@ -1554,6 +1541,89 @@ function pushSnap(raw, label){
    this app that can lose work, so it always snapshots first, and it asks before
    swapping a fuller log for a thinner one — pasting half a backup used to
    overwrite everything with no way back. */
+/* ============ merging two logs ============ */
+/* Restoring replaces. That is right when a log is corrupt, and wrong when the
+   training is split across two copies of the app — which is what happened
+   here: a second copy on the home screen kept its own storage, so November
+   went into one and the backups came out of the other. Replacing either way
+   throws half of it away. This keeps both.
+   The richer version of a day wins, and any day where that choice was not
+   obvious is reported by name so she can check it herself. */
+function sessionWeight(s){
+  if(!s) return -1;
+  var items = (s.items || []).length;
+  var recorded = 0;
+  (s.items || []).forEach(function(it){
+    (it.sets || []).forEach(function(r){ if(+r > 0) recorded++; });
+    if(it.kind === 'cardio' && +it.minutes > 0) recorded++;
+  });
+  var extras = (s.notes ? 1 : 0) + (s.type ? 1 : 0) + (s.coach ? 1 : 0)
+             + (s.mode ? 1 : 0) + (s.ready ? 1 : 0) + (s.back ? 1 : 0);
+  return items * 100 + recorded * 10 + extras;
+}
+
+function mergeLogs(mine, incoming){
+  /* hidden and exMeta are both maps keyed by lowercased exercise name, not
+     arrays. This copy's entry wins where both have one; the other copy's
+     settings are taken where this one has nothing to say. */
+  var out = { sessions: {}, seeded: true, hidden: {}, exMeta: {} };
+  ['hidden', 'exMeta'].forEach(function(field){
+    Object.keys(mine[field] || {}).forEach(function(k){ out[field][k] = mine[field][k]; });
+    Object.keys(incoming[field] || {}).forEach(function(k){
+      if(out[field][k] === undefined) out[field][k] = incoming[field][k];
+    });
+  });
+
+  var added = [], kept = [], conflicts = [];
+  var keys = {};
+  Object.keys(mine.sessions || {}).forEach(function(k){ keys[k] = 1; });
+  Object.keys(incoming.sessions || {}).forEach(function(k){ keys[k] = 1; });
+
+  Object.keys(keys).sort().forEach(function(k){
+    if(!isKey(k)) return;
+    var a = (mine.sessions || {})[k], b = (incoming.sessions || {})[k];
+    if(a && !b){ out.sessions[k] = a; return; }
+    if(b && !a){
+      out.sessions[k] = b;
+      if((b.items || []).length) added.push(k);
+      return;
+    }
+    var wa = sessionWeight(a), wb = sessionWeight(b);
+    if(wb > wa){
+      out.sessions[k] = b;
+      if((a.items || []).length) conflicts.push(k);
+      else if((b.items || []).length) added.push(k);
+    } else {
+      out.sessions[k] = a;
+      if(wb === wa && (b.items || []).length && JSON.stringify(a) !== JSON.stringify(b)) conflicts.push(k);
+      else if((a.items || []).length) kept.push(k);
+    }
+  });
+  return { merged: out, added: added, kept: kept, conflicts: conflicts };
+}
+
+function applyMerge(incoming, label){
+  if(!incoming || !incoming.sessions) return { ok:false, why:'shape' };
+  var before = Object.keys(state.sessions || {}).filter(function(k){
+    return (state.sessions[k].items || []).length; }).length;
+  var r = mergeLogs(state, incoming);
+  pushSnap(JSON.stringify(state), label || 'before merge');
+  state = r.merged;
+  state.seeded = true;
+  migrate();
+  pending = true; flush();
+  pickLatest(); tab = 'log';
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.setAttribute('aria-selected', t.dataset.tab === 'log');
+  });
+  render();
+  try { window.scrollTo(0,0); } catch(e){}
+  var after = Object.keys(state.sessions).filter(function(k){
+    return (state.sessions[k].items || []).length; }).length;
+  return { ok:true, before:before, after:after,
+           added:r.added, conflicts:r.conflicts };
+}
+
 function applyRestore(incoming, label){
   if(!incoming || !incoming.sessions) return { ok:false, why:'shape' };
   var have = Object.keys(state.sessions || {}).filter(function(k){
@@ -4188,6 +4258,64 @@ function daysSince(k){
   return Math.round((parseKey(todayKey()) - parseKey(k)) / 86400000);
 }
 
+/* How long this copy has gone without a workout in it.
+   Two copies of this app on one phone keep two separate logs, and neither one
+   has any way of knowing the other exists — so five weeks of training can go
+   into one while the backups come out of the other, and nothing says a word.
+   A long silence is the one signal available from inside, so it gets said
+   plainly instead of being left for an export to reveal. */
+function lastLoggedKey(){
+  var best = '';
+  Object.keys(state.sessions || {}).forEach(function(k){
+    if(!isKey(k)) return;
+    var s = state.sessions[k];
+    if((s.items || []).length && k > best) best = k;
+  });
+  return best;
+}
+/* The seven July/August sessions are built into the app and written into any
+   fresh copy, so "has anything been logged here" has to mean anything beyond
+   those — otherwise a brand new copy announces that it has been silent for
+   four months and sends her looking for a log that does not exist. */
+function seededKeys(){
+  var mine = state.sessions, out = {};
+  try {
+    state.sessions = {}; seed();
+    Object.keys(state.sessions).forEach(function(k){ out[k] = 1; });
+  } catch(e){}
+  state.sessions = mine;
+  return out;
+}
+function lastOwnKey(){
+  var fromSeed = seededKeys(), best = '';
+  Object.keys(state.sessions || {}).forEach(function(k){
+    if(!isKey(k) || fromSeed[k]) return;
+    if((state.sessions[k].items || []).length && k > best) best = k;
+  });
+  return best;
+}
+function logGapWarning(){
+  var keys = Object.keys(state.sessions || {}).filter(isKey);
+  var last = lastOwnKey();
+  if(!last){
+    /* nothing of her own anywhere: either genuinely new, or a copy whose log
+       is gone. Only say something once there are enough empty days in it to
+       suggest she has been opening it and expecting to find work. */
+    return keys.length > 10
+      ? { kind:'empty', text:'This copy has no workouts of your own in it. If you have been logging somewhere else — '
+          + 'another browser, or an earlier icon on your home screen — open the Plan tab and use '
+          + '"Add a backup to this log" rather than starting again here.' }
+      : null;
+  }
+  var gap = daysSince(last);
+  if(gap < 12) return null;
+  return { kind:'gap', days:gap, last:last,
+    text:'Nothing has been logged in this copy since ' + fmtShort(last) + ' — ' + gap + ' days. '
+       + 'If you have trained since then, those sessions went into a different copy of this app. '
+       + 'Each one keeps its own log and neither can see the other. Export from the copy that has '
+       + 'them and use "Add a backup to this log" in the Plan tab.' };
+}
+
 function recentBack(){
   var keys = Object.keys(state.sessions).filter(function(k){
     return state.sessions[k].back; }).sort().reverse();
@@ -4829,6 +4957,39 @@ function pickDistinct(list, limit, opts){
     if(picks.length >= limit || !open(x)) return;
     take(x);
   });
+
+  /* Third pass, only when the caller asks for it (a long session).
+     One movement per pattern is the right default — it is what stops a push
+     day being four flies. But Pull holds 28 exercises across just 7 patterns,
+     so the strict rule capped every pull day at six movements and 45, 60 and
+     75 minutes built exactly the same workout.
+     A seated row and a face pull share the "hpull" key and are plainly not the
+     same exercise. So when there is time left over, allow a SECOND movement
+     from a pattern — never a third, never for core, and only one that is
+     genuinely different: different equipment, or a different role. */
+  if(opts.fill && picks.length < limit){
+    var perKey = {}, taken = {};
+    picks.forEach(function(x){
+      taken[x.n] = 1;
+      dedupeKeys(x).forEach(function(k){ perKey[k] = (perKey[k] || 0) + 1; });
+    });
+    list.forEach(function(x){
+      if(picks.length >= limit) return;
+      if(taken[x.n] || x.role === 'core') return;
+      var ks = dedupeKeys(x);
+      /* room for a second only where exactly one is already in */
+      if(!ks.every(function(k){ return (perKey[k] || 0) === 1; })) return;
+      var different = picks.some(function(p){
+        if(!dedupeKeys(p).some(function(k){ return ks.indexOf(k) > -1; })) return false;
+        return guessEquip(p.n, 0) !== guessEquip(x.n, 0) || p.role !== x.role;
+      });
+      if(!different) return;
+      ks.forEach(function(k){ perKey[k] = (perKey[k] || 0) + 1; });
+      taken[x.n] = 1;
+      regionCount[regionOf(x.n)] = (regionCount[regionOf(x.n)] || 0) + 1;
+      picks.push(x);
+    });
+  }
   return picks;
 }
 
@@ -4890,13 +5051,42 @@ function designSession(opts){
   var mains = rotate(pool.filter(function(x){ return x.role === 'main'; }));
   var accs  = rotate(pool.filter(function(x){ return x.role === 'acc'; }));
   var cores = rotate(pool.filter(function(x){ return x.role === 'core'; }));
-  pool = mains.slice(0,2).concat(accs, mains.slice(2), cores);
 
   var warm = 5;
-  var cardio = mins >= 60 ? 15 : (mins >= 45 ? 10 : 5);
+  var cardio = mins >= 75 ? 25 : (mins >= 60 ? 15 : (mins >= 45 ? 10 : 5));
   var perEx = mode === 'hard' ? 4.5 : 4;
-  var room = Math.max(3, Math.floor((mins - warm - cardio) / perEx));
-  var picks = pickDistinct(pool, room, { regionCap: { core:1, other:2 } });
+  /* Past eight movements a session stops being training and becomes a tour of
+     the gym — all setup and walking, no hard sets. Extra time goes into sets
+     below instead. */
+  var MAX_EX = 8;
+  var room = Math.min(MAX_EX, Math.max(3, Math.floor((mins - warm - cardio) / perEx)));
+
+  /* Only two main lifts used to go ahead of the accessories, and leg day has
+     six or seven accessory patterns — leg extension, abduction, leg curl,
+     calf, wall sit, step-up — so on an eight-slot day they filled every
+     remaining place and the squat pattern never got reached. The result:
+     across every length and variant, not one quad day programmed a squat.
+     She is not barred from squatting, only from a free barbell across her
+     shoulders; the Smith machine, box and goblet versions are the whole point
+     of having them in the pool, and her trainer has already taught her one.
+     So the number of mains that lead the pool scales with the session — and
+     the leaders are one per PATTERN, not the first few entries. Taking the
+     first three off the rotated list gave Leg press, Hack squat and a split
+     squat: two of them the same pattern, so the picker used one and the extra
+     lead slot bought nothing. */
+  var lead = Math.max(2, Math.ceil(room / 3));
+  var ledKeys = {}, leaders = [], rest = [];
+  mains.forEach(function(x){
+    var k = dedupeKeys(x).join('+');
+    if(leaders.length < lead && !ledKeys[k]){ ledKeys[k] = 1; leaders.push(x); }
+    else rest.push(x);
+  });
+  pool = leaders.concat(accs, rest, cores);
+  /* A 30-minute session keeps the strict one-per-pattern rule — with five slots
+     there is no reason to spend one on a near-repeat. Longer sessions may draw
+     a second movement from a pattern rather than build the same six every
+     time. This is what makes 45, 60 and 75 differ from each other. */
+  var picks = pickDistinct(pool, room, { regionCap: { core:1, other:2 }, fill: mins >= 45 });
 
   /* always finish on a core movement when there is space for one, and pick one
      that does not repeat anything already in the plan */
@@ -4918,6 +5108,38 @@ function designSession(opts){
       ramp:rampFor(x.n, p.load, null)
     };
   });
+
+  /* Longer sessions used to come out identical to shorter ones. A Pull day can
+     only yield about six movements that are genuinely different from each
+     other — the pool has 28, but most are variations on the same pattern — so
+     asking for ten returned the same six, and 45, 60 and 75 minutes all built
+     the same workout. The honest answer to "I have another twenty minutes" is
+     more sets of what is already there, not two more near-duplicate rows. */
+  var minsFor = function(b){ return b.sets * (b.role === 'main' ? 1.6 : 1.2); };
+  var budget = mins - warm - cardio;
+  var setCap = mode === 'easy' ? 3 : (mode === 'hard' ? 5 : 4);
+  var topUp = blocks.filter(function(b){ return b.role !== 'core'; });
+  var guard = 0;
+  while(topUp.length && guard++ < 40){
+    var used = blocks.reduce(function(a, b){ return a + minsFor(b); }, 0);
+    var next = topUp.filter(function(b){ return b.sets < setCap; })
+                    .sort(function(a, b){ return a.sets - b.sets; })[0];
+    if(!next) break;
+    if(used + (next.role === 'main' ? 1.6 : 1.2) > budget) break;
+    next.sets++;
+  }
+
+  /* If the pool ran dry AND every set is capped, a longer session genuinely
+     cannot absorb the time, and two durations will build the same strength
+     work. Say so, with the fix, rather than leaving her tapping a button that
+     looks broken. Volume is not her limiter — load is — so the surplus goes to
+     cardio instead of piling on sets she does not need. */
+  if(picks.length < room && topUp.every(function(b){ return b.sets >= setCap; })){
+    flags.push('Your ' + focus.toLowerCase() + ' movements run out at ' + picks.length
+      + ' that are genuinely different, so the extra time goes to the ' + cardio
+      + '-minute finisher rather than near-duplicate rows. Add more to the '
+      + 'Exercises tab and this session will grow.');
+  }
 
   /* group the session by where in the gym it happens, then fix up the pairs */
   blocks = repairSupersets(orderByZone(blocks));
@@ -5333,6 +5555,13 @@ function render(){
 function renderLog(){
   var s = session(cur), st = sessionStats(s);
   var h = '';
+
+  var gapWarn = logGapWarning();
+  if(gapWarn){
+    h += '<div class="alarm"><strong>'
+      + (gapWarn.kind === 'empty' ? 'This log is empty' : 'This copy has been quiet for ' + gapWarn.days + ' days')
+      + '</strong><p>' + gapWarn.text + '</p></div>';
+  }
 
   h += '<div class="datebar">'
     + '<button class="nav" data-act="day" data-d="-1" aria-label="Previous day">&lsaquo;</button>'
@@ -6475,12 +6704,12 @@ function renderPlan(){
     + 'Legs \u00b7 <strong>Cardio &amp; core</strong> \u00b7 rest. Put the cardio days between strength days rather than '
     + 'back to back, so your legs get a break between the two leg sessions.</div>';
 
-  h += '<div class="eyebrow">Rotation \u00b7 machine-led</div>';
-  PLANS.forEach(function(p, i){
-    h += '<div class="plan"><h3>'+esc(p.name)+'</h3><div class="tagline">'+esc(p.tag)+'</div><ol>';
-    p.items.forEach(function(n){ h += '<li>'+esc(n)+'</li>'; });
-    h += '</ol><button class="btn btn-ghost btn-wide" data-act="loadplan" data-i="'+i+'">Load into '+fmtShort(cur)+'</button></div>';
-  });
+  /* The five fixed "Rotation \u2014 machine-led" templates used to sit here. She
+     never loaded one, and that is the right call: they were a static guess
+     written before there was any history, while the builder at the top of this
+     tab picks from what she has actually lifted, at loads predicted from her
+     own numbers, and eases off when her back check says to. Two ways to start
+     a session, one of them strictly worse, is just a longer page to scroll. */
   h += '<div class="protocol"><h3>If your back flares</h3>'
     + '<p>Written down now so you are not deciding in the middle of it.</p>'
     + '<h4>What usually sets one off</h4><ul>'
@@ -6524,11 +6753,42 @@ function renderPlan(){
     });
   }
 
+  /* Which copy is this? Two icons on a home screen look identical and keep
+     separate logs, so the address is the only thing that tells them apart. */
+  var whereAmI = '';
+  try {
+    whereAmI = (location.host || 'this device') + (location.pathname || '').replace(/index\.html$/, '');
+  } catch(e){ whereAmI = 'this device'; }
+  var lastLog = lastLoggedKey();
+
+  h += '<div class="eyebrow" style="margin-top:22px">This copy</div>'
+    + '<div class="footnote" style="margin-top:0"><strong>' + esc(whereAmI) + '</strong><br>'
+    + Object.keys(state.sessions || {}).filter(function(k){
+        return (state.sessions[k].items || []).length; }).length
+    + ' sessions logged here'
+    + (lastLog ? ', the last on ' + esc(fmtShort(lastLog)) : '')
+    + '. Another copy at a different address keeps a completely separate log.</div>';
+
   h += '<div class="eyebrow" style="margin-top:22px">Backup</div>'
     + '<div class="footnote" style="margin-top:0">Your log lives in this app. Copy the text below somewhere safe now and then, '
     + 'and you can paste it back if anything is ever lost.</div>'
     + '<button class="btn btn-solid btn-wide" data-act="download" style="margin-bottom:6px">Download backup file</button>'
-    + '<label class="btn btn-ghost btn-wide" style="display:block;text-align:center;margin-bottom:8px">Load a backup file'
+    /* Merge is the default and replace is the one you have to mean, because
+       the usual reason for opening a backup is that training is split across
+       two copies — and replacing loses whichever half you did not pick. */
+    + '<label class="btn btn-ghost btn-wide" style="display:block;text-align:center;margin-bottom:6px">Add a backup to this log'
+    + '<input type="file" accept=".json,application/json,text/plain" data-act="merge" style="display:none"></label>'
+    + (mergeNote && mergeNote.length
+        ? '<div class="alarm" style="margin:0 0 8px"><strong>'+mergeNote.length+' day'
+          + (mergeNote.length===1?'':'s')+' existed in both copies</strong>'
+          + '<p>The fuller version was kept. Worth opening these to check nothing of yours was dropped:<br>'
+          + mergeNote.slice(0,12).map(function(k){ return esc(fmtShort(k)); }).join(' &middot; ')
+          + (mergeNote.length > 12 ? ' &middot; and '+(mergeNote.length-12)+' more' : '')
+          + '</p><button class="btn btn-ghost btn-wide" data-act="mergeok">Got it</button></div>'
+        : '')
+    + '<div class="footnote" style="margin-top:0;margin-bottom:8px">Keeps everything already here and fills in whatever the '
+    + 'file has that this copy does not. Use this if you have been logging in more than one place.</div>'
+    + '<label class="btn btn-ghost btn-wide" style="display:block;text-align:center;margin-bottom:8px">Replace this log with a file'
     + '<input type="file" accept=".json,application/json,text/plain" data-act="upload" style="display:none"></label>'
     + (backupOpen
         ? '<textarea class="notes" id="backupbox" style="min-height:110px;font-family:\'IBM Plex Mono\',monospace;font-size:11px" '
@@ -6537,9 +6797,6 @@ function renderPlan(){
           + '<button class="btn btn-ghost btn-wide" data-act="backup" style="margin-top:6px">Hide</button>'
         : '<button class="btn btn-ghost btn-wide" data-act="backup">Show backup text</button>');
 
-  h += '<div class="footnote">Loading a day adds the exercises with three empty sets each, so you fill in what you '
-    + 'actually complete. Cardio goes after the machines. These templates skip barbell back squats and conventional '
-    + 'deadlifts in favour of leg press and hack squat, and keep core work to stability holds rather than crunches.</div>';
   view.innerHTML = h;
 }
 
@@ -6684,9 +6941,16 @@ view.addEventListener('click', function(e){
   }
   else if(a==='back'){ s.back = (s.back===b.dataset.v ? '' : b.dataset.v); save(); render(); }
   else if(a==='form'){ openForm = (openForm===b.dataset.id ? '' : b.dataset.id); render(); }
-  else if(a==='rxfocus'){ rxFocus = b.dataset.v; rxPlan = null; render(); }
-  else if(a==='rxmin'){ rxMin = +b.dataset.v; rxPlan = null; render(); }
-  else if(a==='rxmode'){ rxMode = b.dataset.v; rxPlan = null; render(); }
+  /* These three used to set rxPlan = null, which DELETED the plan she was
+     looking at. Tapping "60 min" made the session vanish and she had to find
+     the build button again — so from her side the control did nothing. If a
+     plan is on screen, rebuild it at the new setting; that is the whole point
+     of tapping. Changing the focus starts the variant over, because it is a
+     different pool of movements; changing length or effort keeps whatever she
+     shuffled to. */
+  else if(a==='rxfocus'){ rxFocus = b.dataset.v; rxVariant = 0; rxRebuild(); }
+  else if(a==='rxmin'){ rxMin = +b.dataset.v; rxRebuild(); }
+  else if(a==='rxmode'){ rxMode = b.dataset.v; rxRebuild(); }
   else if(a==='mode'){
     s.mode = (s.mode === b.dataset.v ? '' : b.dataset.v);
     save(); render();
@@ -6746,7 +7010,7 @@ view.addEventListener('click', function(e){
   else if(a==='rxform'){ rxOpen = (rxOpen === b.dataset.n ? '' : b.dataset.n); render(); }
   else if(a==='rxgo'){
     rxPlan = designSession({ focus:rxFocus, minutes:rxMin, mode:rxMode, variant:0 });
-    rxVariant = 0; rxOpen = '';
+    rxVariant = 0; rxOpen = ''; rxSwapAt = -1;
     render();
   }
   else if(a==='rxshuffle'){
@@ -6853,6 +7117,7 @@ view.addEventListener('click', function(e){
       else throw new Error('shape');
     } catch(err){ toast('That text is not a valid backup'); }
   }
+  else if(a==='mergeok'){ mergeNote = null; render(); }
   else if(a==='retryboot'){ boot(); }
   else if(a==='download'){
     try {
@@ -6909,17 +7174,6 @@ view.addEventListener('click', function(e){
   else if(a==='open'){ if(!isKey(b.dataset.k)) return; cur = b.dataset.k; tab='log';
     document.querySelectorAll('.tab').forEach(function(t){ t.setAttribute('aria-selected', t.dataset.tab==='log'); });
     render(); window.scrollTo(0,0);
-  }
-  else if(a==='loadplan'){
-    var p = PLANS[+b.dataset.i];
-    if(!s.type) s.type = p.name;
-    p.items.forEach(function(n){
-      s.items.push({ id:uid(), name:n, kind:guessKind(n), eq:guessEquip(n,0),
-                     weight:0, sets:[null,null,null], loads:[0,0,0] });
-    });
-    save(); tab='log';
-    document.querySelectorAll('.tab').forEach(function(t){ t.setAttribute('aria-selected', t.dataset.tab==='log'); });
-    render(); window.scrollTo(0,0); toast(p.name+' loaded');
   }
 });
 
@@ -7027,17 +7281,31 @@ view.addEventListener('change', function(e){
 });
 
 view.addEventListener('change', function(e){
-  if(!e.target || e.target.dataset.act !== 'upload') return;
+  var act = e.target && e.target.dataset && e.target.dataset.act;
+  if(act !== 'upload' && act !== 'merge') return;
   var file = e.target.files && e.target.files[0];
   if(!file) return;
   var fr = new FileReader();
   fr.onload = function(){
     try {
       var o = JSON.parse(fr.result);
-      var res = applyRestore(o, 'before file restore');
-      if(res.ok) toast('Backup loaded — ' + res.to + ' session' + (res.to===1?'':'s'));
-      else if(res.why === 'cancelled') toast('Left your log alone');
-      else throw new Error('shape');
+      if(act === 'merge'){
+        var m = applyMerge(o, 'before merge');
+        if(!m.ok) throw new Error('shape');
+        var gained = m.after - m.before;
+        toast(gained > 0
+          ? 'Added ' + gained + ' session' + (gained===1?'':'s') + ' — ' + m.after + ' now'
+          : 'Nothing new in that file — still ' + m.after);
+        if(m.conflicts.length){
+          mergeNote = m.conflicts;
+          render();
+        }
+      } else {
+        var res = applyRestore(o, 'before file restore');
+        if(res.ok) toast('Backup loaded — ' + res.to + ' session' + (res.to===1?'':'s'));
+        else if(res.why === 'cancelled') toast('Left your log alone');
+        else throw new Error('shape');
+      }
     } catch(err){ toast('That file is not a valid backup'); }
     e.target.value = '';      /* so picking the same file again still fires */
   };
