@@ -24,13 +24,36 @@
   --brass-lite:#E3B84A;
   --rule:#D3D4CE;
   --warn:#8C3A24;
+
+  /* One pastel per training day. Colour here is doing a job rather than
+     decorating: the day is the app's main organising idea, so tinting by day
+     lets her find core work or pull work by colour instead of by reading.
+     Green, amber and terracotta are deliberately NOT in this set — those are
+     reserved for effort ratings and warnings, and two colour systems saying
+     different things in the same palette would muddle both. */
+  --d-pull:#DCE6F2;    --d-pull-line:#A9BFD9;    --d-pull-ink:#2A4668;
+  --d-push:#F4DFE1;    --d-push-line:#D7AEB3;    --d-push-ink:#6E3139;
+  --d-legs:#F7E7D4;    --d-legs-line:#DCBE98;    --d-legs-ink:#6B4620;
+  --d-core:#E6E0F0;    --d-core-line:#BDB2D6;    --d-core-ink:#433663;
+  --d-cardio:#D9ECEC;  --d-cardio-line:#9FC6C6;  --d-cardio-ink:#22504F;
+  --d-other:#E8E9E4;   --d-other-line:#D3D4CE;   --d-other-ink:#6A706F;
+
+  /* the same six, far paler, for filling a whole card */
+  --d-pull-soft:#EFF4FA;   --d-push-soft:#FCF3F4;   --d-legs-soft:#FDF7EF;
+  --d-core-soft:#F5F2FA;   --d-cardio-soft:#EFF7F7;  --d-other-soft:#F5F6F2;
+
+  /* soft surfaces, so the page is not one flat grey from top to bottom */
+  --mist:#EDF1F3;
+  --sand:#F6F1E6;
+  --blush:#F9F0F1;
+  --lilac:#F1EEF7;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 html{overflow-x:hidden}
 body{
   max-width:100%;overflow-x:hidden;
-  background:var(--bone);
+  background:#EDEDE8;
   color:var(--ink);
   font-family:'Barlow',system-ui,sans-serif;
   font-size:16px;line-height:1.4;
@@ -117,9 +140,14 @@ main{padding:14px 14px 40px}
 }
 .sh-stats b{color:#fff;font-weight:500;font-size:12px}
 .sh-stats u{text-decoration:none}
-.stackbar{display:flex;gap:2px;height:10px;margin-top:7px;align-items:stretch}
-.plate{flex:1;background:var(--brass);border-radius:1px;min-width:2px}
-.plate.empty{background:rgba(248,248,245,.13)}
+/* the set ticks ran off the right of the banner: min-width stopped them
+   shrinking, so the overflow landed on whichever ones were left */
+.stackbar{display:flex;gap:2px;height:10px;margin-top:7px;align-items:stretch;
+  overflow:hidden;width:100%;min-width:0}
+.plate{flex:1 1 0;min-width:0;background:var(--brass);border-radius:1px}
+/* NOT .empty: that class is also the empty-state block, whose padding was
+   landing on these ticks and blowing the bar off the side of the banner */
+.plate.pl-off{background:rgba(248,248,245,.13)}
 
 /* ---------- exercise card ---------- */
 .card{
@@ -238,10 +266,122 @@ input.num:focus{outline:2px solid var(--brass);outline-offset:-1px;border-color:
 /* a quiet divider telling her which part of the gym the next few belong to */
 .zoneband{
   font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--steel);
-  margin:14px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--rule);
+  text-transform:uppercase;color:var(--d-cardio-ink);
+  margin:14px 0 4px;padding:4px 8px;border-radius:2px;
+  background:var(--d-cardio);border-bottom:1px solid var(--d-cardio-line);
 }
 .zoneband:first-child{margin-top:2px}
+/* the "this has stopped moving" prompt, on the exercise she is looking at */
+.nudge{
+  margin:4px 0 2px;padding:6px 8px;
+  background:#F4EEDC;border-left:2px solid var(--brass);
+  font-size:11.5px;line-height:1.45;color:#6B4E05;
+  overflow-wrap:anywhere;
+}
+.nudge b{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;
+  text-transform:uppercase;display:block;color:var(--brass);margin-bottom:2px}
+.barset{margin:8px 0 4px;padding:8px 10px;background:var(--sand);border:1px solid var(--rule);border-radius:3px}
+.barset .lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--steel);margin-bottom:6px}
+.barrow{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:12.5px;min-width:0}
+.barrow span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.barrow input{width:58px;padding:4px 6px;text-align:right;border:1px solid var(--rule);
+  border-radius:2px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--paper);color:var(--ink)}
+.barrow .u{color:var(--steel);font-size:11px}
+
+/* the last few sessions on the exercise she is logging */
+.exhist{margin:5px 0 2px;padding:6px 8px;background:var(--mist);border:1px solid var(--rule);border-radius:3px}
+.exhist .hh{font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--steel);margin-bottom:4px}
+.hrow{display:flex;align-items:baseline;gap:7px;font-size:12px;line-height:1.5;min-width:0}
+.hrow .hdate{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--steel);
+  flex:0 0 42px;white-space:nowrap}
+.hrow .hval{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+.hrow .hval i{color:var(--steel);font-style:normal;font-size:10.5px}
+.hrow .heff{flex:0 0 auto;font-size:10px;color:var(--steel);max-width:38%;overflow-wrap:anywhere}
+.hrow .hdir{flex:0 0 12px;text-align:right;font-weight:700;font-size:12px;color:var(--steel)}
+.hrow .hdir.up{color:var(--pine)}
+.hrow .hdir.down{color:var(--warn)}
+.hmore{margin-top:4px;padding:3px 7px;font-family:'IBM Plex Mono',monospace;font-size:9px;
+  letter-spacing:.1em;text-transform:uppercase;background:transparent;color:var(--steel);
+  border:1px solid var(--rule);border-radius:2px;cursor:pointer}
+.hlegend{margin-top:4px;font-size:9.5px;color:var(--steel)}
+
+/* the swap picker under a planned exercise */
+.rxswapbox{margin:2px 0 8px 26px;padding:7px 9px;background:var(--lilac);
+  border:1px solid var(--rule);border-left:2px solid var(--brass);border-radius:3px}
+.rxswapbox .sl{font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--steel);margin-bottom:5px}
+.swapsel{width:100%;max-width:100%;padding:7px 8px;font-size:13px;font-family:inherit;
+  background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:2px}
+
+/* group chooser at the top of the exercise list */
+.rxname .spat{display:inline-block;margin-left:5px;padding:1px 5px;vertical-align:middle;
+  font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:.1em;font-weight:600;
+  background:var(--d-legs);border:1px solid var(--d-legs-line);color:var(--d-legs-ink);border-radius:2px}
+.libjump{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}
+.libjump button{display:flex;align-items:center;gap:4px;padding:5px 9px;
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;background:var(--card);color:var(--steel);
+  border:1px solid var(--rule);border-radius:2px;cursor:pointer}
+.libjump button span{font-size:9px;opacity:.7}
+.libjump button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.libacts{text-align:right;padding:4px 4px !important}
+/* stacked, because side by side the second one fell off the right of a phone */
+.libacts .libadd,.libacts .libtoggle{display:block;width:100%;margin:0 0 3px;text-align:center;padding:3px 2px}
+.libacts .libtoggle{margin-bottom:0}
+.libadd{padding:4px 2px;font-family:'IBM Plex Mono',monospace;font-size:9px;
+  letter-spacing:.06em;background:var(--paper);color:var(--pine);
+  border:1px solid var(--rule);border-radius:2px;cursor:pointer}
+.libadd:active{background:var(--pine);color:var(--paper)}
+
+/* day tints, used on the exercise-list headings and the group chooser */
+.d-pull{--tint:var(--d-pull);--tline:var(--d-pull-line);--tink:var(--d-pull-ink);--tsoft:var(--d-pull-soft)}
+.d-push{--tint:var(--d-push);--tline:var(--d-push-line);--tink:var(--d-push-ink);--tsoft:var(--d-push-soft)}
+.d-legs{--tint:var(--d-legs);--tline:var(--d-legs-line);--tink:var(--d-legs-ink);--tsoft:var(--d-legs-soft)}
+.d-core{--tint:var(--d-core);--tline:var(--d-core-line);--tink:var(--d-core-ink);--tsoft:var(--d-core-soft)}
+.d-cardio{--tint:var(--d-cardio);--tline:var(--d-cardio-line);--tink:var(--d-cardio-ink);--tsoft:var(--d-cardio-soft)}
+.d-other{--tint:var(--d-other);--tline:var(--d-other-line);--tink:var(--d-other-ink);--tsoft:var(--d-other-soft)}
+/* ---- the log screen, which is where she actually spends her time ---- */
+/* The banner takes the day's colour. It was solid dark green whatever the
+   session was, which told her nothing and made every day look identical. */
+.session-head.tinted{background:var(--tint);border:1px solid var(--tline)}
+.session-head.tinted select,
+.session-head.tinted .sh-stats b,
+.session-head.tinted .sh-stats span{color:var(--tink)}
+.session-head.tinted .sh-stats u{color:var(--tink);opacity:.72}
+.session-head.tinted .plate{background:var(--tink);opacity:.55}
+.session-head.tinted .plate.pl-off{background:var(--tink);opacity:.14}
+
+/* Each exercise card carries the colour of the day its movement belongs to.
+   This is the element repeated down the entire screen, so it is the one that
+   decides whether the page reads as coloured or as grey. */
+.card.tinted{background:var(--tsoft);border-left:4px solid var(--tline);border-color:var(--tline)}
+.card.tinted h3{color:var(--tink)}
+.card.tinted .idx{color:var(--tink);opacity:.6}
+/* the panels inside a card pick up the same family rather than staying grey */
+.card.tinted .exhist{background:rgba(255,255,255,.55);border-color:var(--tline)}
+.card.tinted .setchip input.setload{background:rgba(255,255,255,.6)}
+.card.tinted .seteq,.card.tinted .setunit{border-color:var(--tline)}
+.card.tinted.cardio{border-left-color:var(--d-cardio-line)}
+
+/* The back check is a warning scale, so it speaks the warning language rather
+   than inventing a second one. */
+.backcheck button[aria-pressed="true"].bk-fine{background:#DCE9E1;border-color:#9BBFA9;color:#1E4F3A}
+.backcheck button[aria-pressed="true"].bk-aware{background:#F6EDD3;border-color:var(--brass-lite);color:#7A5706}
+.backcheck button[aria-pressed="true"].bk-achy{background:#F6E2D6;border-color:#D9A98C;color:#8A4A22}
+.backcheck button[aria-pressed="true"].bk-sore{background:#F0D8D2;border-color:#C98972;color:var(--warn)}
+
+.libhead.tinted{
+  background:var(--tint);border-bottom-color:var(--tline);color:var(--tink);
+  padding:6px 9px 5px;border-radius:2px 2px 0 0;
+}
+.libhead.tinted span{color:var(--tink);opacity:.72}
+.libgroup.tinted{border-left:3px solid var(--tline);padding-left:7px}
+.libjump button.tinted{background:var(--tint);border-color:var(--tline);color:var(--tink)}
+.libjump button.tinted[aria-pressed="true"]{
+  background:var(--tink);border-color:var(--tink);color:var(--paper);
+}
 .setbtns{display:flex;gap:6px}
 .setbtn{
   width:46px;height:46px;border:1px dashed var(--steel);background:transparent;
@@ -295,7 +435,7 @@ input.num:focus{outline:2px solid var(--brass);outline-offset:-1px;border-color:
   text-transform:uppercase;padding:9px 4px;cursor:pointer;
 }
 .kindtog button[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:#fff}
-.backcheck{margin:-4px 0 12px}
+.backcheck{margin:10px 0 12px;clear:both}
 .backcheck .lbl{
   font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.18em;
   text-transform:uppercase;color:var(--steel);margin-bottom:5px;
@@ -666,7 +806,7 @@ select.eqsel:focus{outline:2px solid var(--brass);outline-offset:-1px}
 .rangeseg button[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:#fff}
 .rangeseg button:disabled{opacity:.4;cursor:default}
 .ovgrid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.ovgrid div{flex:1 1 30%;min-width:88px;background:var(--paper);border:1px solid var(--rule);
+.ovgrid div{flex:1 1 30%;min-width:88px;background:var(--mist);border:1px solid var(--rule);
   border-radius:2px;padding:10px}
 .ovgrid b{display:block;font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--pine);line-height:1.1}
 .ovgrid span{font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:.12em;
@@ -680,7 +820,7 @@ select.eqsel:focus{outline:2px solid var(--brass);outline-offset:-1px}
 .pip{width:13px;height:6px;border-radius:1px;background:rgba(255,255,255,.22)}
 .pip.on{background:var(--brass-lite)}
 .badges{display:flex;flex-wrap:wrap;gap:7px}
-.badge{flex:1 1 46%;min-width:140px;border:1px solid var(--rule);border-radius:2px;padding:10px;
+.badge{flex:1 1 46%;min-width:140px;border:1px solid var(--rule);border-radius:2px;padding:10px;background:var(--sand);
   background:var(--paper)}
 .badge.got{border-color:var(--brass);background:#FBF6E9}
 .badge .bn{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;
@@ -763,9 +903,9 @@ select.eqsel:focus{outline:2px solid var(--brass);outline-offset:-1px}
   font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.14em;text-transform:uppercase;
   color:var(--steel);text-align:left;padding:4px 4px;border-bottom:1px solid var(--rule);font-weight:500;
 }
-.libtable th:nth-child(1){width:46%}
-.libtable th:nth-child(2){width:39%}
-.libtable th:nth-child(3){width:15%;text-align:right}
+.libtable th:nth-child(1){width:44%}
+.libtable th:nth-child(2){width:33%}
+.libtable th:nth-child(3){width:23%;text-align:right}
 .libtable td{border-bottom:1px solid var(--rule);padding:2px 4px;vertical-align:middle}
 .libtable td:last-child{text-align:right}
 .libtable tr.off .libname{opacity:.4;text-decoration:line-through}
@@ -789,7 +929,10 @@ select.eqsel:focus{outline:2px solid var(--brass);outline-offset:-1px}
   border-radius:2px;padding:6px 0;cursor:pointer;
   font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;
 }
-.libtoggle.on{background:var(--pine);border-color:var(--pine);color:#fff}
+/* On is the state almost every row is in, so it stays quiet; off is the
+   exception worth seeing, so that is the one carrying weight. */
+.libtoggle.on{background:transparent;border-color:var(--d-cardio-line);color:var(--pine)}
+.libtoggle{background:#EDEEE9;color:#8A908C;font-weight:600}
 .libdetail{padding:2px 0 10px 2px;font-size:13.5px;line-height:1.5;color:#33383C}
 .libdetail b{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--steel);margin-right:5px}
@@ -1041,7 +1184,7 @@ var pasteOpen = false;
 var openForm = '';
 var backupOpen = false;
 var libOpen = '';
-var libEdit = '';
+var libEdit = '', barsOpen = false;
 var progView = 'trends';
 var planWeek = 0;
 var shareOpen = false;
@@ -1052,7 +1195,8 @@ var openNote = '';
 var openSetup = '';
 var nextOpen = false;
 var insertAt = '';
-var rxFocus = 'auto', rxMin = 45, rxMode = 'steady', rxPlan = null, rxOpen = '', rxVariant = 0;
+var rxFocus = 'auto', rxMin = 45, rxMode = 'steady', rxPlan = null, rxOpen = '', rxVariant = 0, rxSwapAt = -1;
+var histOpen = {}, libGroup = '';
 var saveTimer = null;
 
 var TYPES = ['Pull','Push','Legs — quad','Legs — hamstring/glute','Upper','Full body','Cardio & core','Cardio only','Rest'];
@@ -1481,16 +1625,39 @@ function toast(msg){
 }
 
 /* ============ equipment ============ */
-var EQUIP = ['Bodyweight','Dumbbell','Barbell','Kettlebell','Weight plate','Cable','Machine','Band','Other'];
+/* Each of these is its own load ladder, because the same movement takes a
+   different weight on each. A Smith machine guides the bar and carries part of
+   the work, so it goes heavier than a free barbell; pressing dumbbells on a
+   bench is unstable and goes lighter than the seated machine; a TRX and a
+   pull-up bar are bodyweight at different angles. */
+var EQUIP = ['Bodyweight','Dumbbell','Barbell','EZ bar','Smith machine','Bench',
+             'Kettlebell','Weight plate','Cable','Machine','Band','TRX',
+             'Pull-up bar','Box','Other'];
+
+/* What the empty bar weighs before a single plate goes on. Hers is 30 lb, which
+   is why "Barbell 5 lb" kept showing up in the log — that was the plates, not
+   the load. Editable, because gyms differ and so do the bars within one gym. */
+var BAR_DEFAULTS = { 'Barbell':30, 'EZ bar':15, 'Smith machine':25 };
+function barWeightFor(eq){
+  var set = (state.bars || {});
+  if(set[eq] !== undefined && set[eq] !== '') return +set[eq] || 0;
+  return BAR_DEFAULTS[eq] || 0;
+}
+function isBarEquip(eq){ return BAR_DEFAULTS[eq] !== undefined; }
 
 function guessEquip(name, load){
   var n = (name||'').toLowerCase();
+  if(/smith/.test(n)) return 'Smith machine';
+  if(/trx|suspension/.test(n)) return 'TRX';
+  if(/ez ?bar|preacher/.test(n)) return 'EZ bar';
+  if(/dead ?hang|bar hang|pull ?up|chin ?up/.test(n) && !/assisted/.test(n)) return 'Pull-up bar';
+  if(/box step|step ?up|box jump/.test(n)) return 'Box';
   if(/barbell/.test(n)) return 'Barbell';
   if(/dumbbell|db\b|concentration/.test(n)) return 'Dumbbell';
   if(/kettle/.test(n)) return 'Kettlebell';
   if(/plate|disk|disc|weighted/.test(n)) return 'Weight plate';
   if(/cable|crossover|pull ?down|pushdown|push ?down|kickback|face pull|pallof|straight arm/.test(n)) return 'Cable';
-  if(/machine|leg press|leg extension|leg curl|abduction|adduction|hack|chest supported|pec deck|smith|calf raise|glute extension|hip thrust|row/.test(n)) return 'Machine';
+  if(/machine|assisted|leg press|leg extension|leg curl|abduction|adduction|hack|chest supported|pec deck|calf raise|glute extension|hip thrust|row/.test(n)) return 'Machine';
   if(/deadlift|rdl/.test(n)) return 'Dumbbell';
   if(/bench press|front squat|hack squat|good morning|skull ?crusher|close grip bench/.test(n)) return 'Barbell';
   if(/band/.test(n)) return 'Band';
@@ -2382,8 +2549,21 @@ function timesLogged(name){
    into a plan by itself, given the disc history it is built around. */
 var NOT_PRESCRIBED = /sit ?up|crunch|russian twist|leg raise|flutter|jackknife|v-?up|toe touch|woodchop|wood chop|side bend|roman chair/i;
 
+/* Loaded axial spine work, done alone. A Smith machine, hack sled or box squat
+   guides the bar and takes the balance demand out of it; a free barbell across
+   her shoulders, or a bar off the floor, puts the whole load down her spine
+   with nothing supporting it. Both stay fully loggable — her trainer programmes
+   them and that is her call with a coach watching the position — but the app
+   will not send her off to do them on her own. She can override any single
+   movement in the exercise editor if she disagrees. */
+var AXIAL_FREE = /back squat|front squat|barbell squat|overhead squat|conventional deadlift|barbell deadlift|^\s*deadlift\s*$|good morning/i;
+var AXIAL_GUIDED = /smith|hack|machine|belt squat|landmine|goblet|box squat|leg press/i;
+function axialSolo(name){
+  var n = String(name || '');
+  return AXIAL_FREE.test(n) && !AXIAL_GUIDED.test(n);
+}
 function autoPrescribable(name){
-  return !NOT_PRESCRIBED.test(String(name||''));
+  return !NOT_PRESCRIBED.test(String(name||'')) && !axialSolo(name);
 }
 
 /* which leg day a movement belongs on */
@@ -2394,11 +2574,15 @@ function fitsFocus(name, focus){
   return true;
 }
 
+/* A full-body session draws on everything, so every day feeds it. Leaving
+   'Full body' out of these lists meant nothing she logged herself could ever
+   enter a full-body plan — and full body is exactly the shape her trainer
+   works in, so those were the plans most in need of her own movements. */
 var DAY_TO_FOCUS = {
-  'Pull':['Pull'],
-  'Push':['Push'],
-  'Legs':['Legs — quad','Legs — hamstring/glute'],
-  'Core':['Cardio & core'],
+  'Pull':['Pull','Full body'],
+  'Push':['Push','Full body'],
+  'Legs':['Legs — quad','Legs — hamstring/glute','Full body'],
+  'Core':['Cardio & core','Full body'],
   'Cardio':['Cardio & core']
 };
 
@@ -2425,12 +2609,54 @@ function poolFor(focus){
     });
   });
 
-  /* her own favourites rank by how often she has actually done them */
-  base.sort(function(a, b){
-    if(!!a.mine === !!b.mine) return 0;
-    return a.mine ? 1 : -1;
+  /* Rank by what she actually does, not by who put the movement on the list.
+     This used to sort every curated entry ahead of everything she had added,
+     which made her own exercises permanently second-class: with two to six
+     curated movements per pattern, hers never reached the front of the queue
+     and so never got programmed. A movement she has done four times recently
+     should outrank a curated one she has never touched. Curated entries keep a
+     small seed bonus so patterns she has not tried yet still surface. */
+  base.forEach(function(x){
+    var n = timesLogged(x.n);
+    var since = daysSinceExercise(x.n);
+    x.score = Math.min(n, 6) * 3
+            + (since !== null && since <= 30 ? 4 : (since !== null && since <= 60 ? 2 : 0))
+            + (x.mine ? 0 : 2)
+            + (trainerTaught(x.n) ? 3 : 0);
   });
+  base.sort(function(a, b){ return b.score - a.score; });
   return base;
+}
+
+/* Days since she last did a movement, or null if she never has. */
+function daysSinceExercise(name){
+  var low = String(name || '').toLowerCase(), newest = null;
+  Object.keys(state.sessions).forEach(function(k){
+    if(!isKey(k)) return;
+    (state.sessions[k].items || []).forEach(function(it){
+      if(String(it.name || '').toLowerCase() !== low) return;
+      if(!(it.sets || []).some(function(r){ return +r > 0; })) return;
+      if(!newest || k > newest) newest = k;
+    });
+  });
+  return newest === null ? null : daysSince(newest);
+}
+
+/* Did she learn this one with her trainer? Those get a lift in the ranking:
+   a movement a coach has put her through is one she has been shown how to do,
+   and it is the most worth keeping in the rotation between their sessions. */
+function trainerTaught(name){
+  var low = String(name || '').toLowerCase();
+  var keys = Object.keys(state.sessions);
+  for(var i = 0; i < keys.length; i++){
+    var s = state.sessions[keys[i]];
+    if(!s || s.mode !== 'trainer') continue;
+    var items = s.items || [];
+    for(var j = 0; j < items.length; j++){
+      if(String(items[j].name || '').toLowerCase() === low) return true;
+    }
+  }
+  return false;
 }
 
 /* ============ live exercise pools end ============ */
@@ -2787,7 +3013,8 @@ function trendFor(ref, key){
       if(!done.length) return;
       var L = Math.max.apply(null, done.map(function(x){ return x.l; }));
       var vol = done.reduce(function(a,x){ return a + x.r * (x.l || 1); }, 0);
-      pts.push({ k:k, load:L, vol:vol });
+      pts.push({ k:k, load:L, vol:vol,
+                 top:Math.max.apply(null, done.map(function(x){ return x.r; })) });
     });
   });
   if(pts.length < 3) return null;
@@ -2851,6 +3078,13 @@ function reviewSession(key){
     /* ready for more? Effort, where she gave it, answers this far better than
        a rep count can — 14 reps with nothing left is not "comfortable". */
     var rr = lastRir(it);
+    /* A lift that has been easy or identical for several sessions running gets
+       the specific instruction, which beats the generic "add weight" line. */
+    var nudgeR = progressNudge(refOf(it), shiftKey(key, 1));
+    if(nudgeR && nudgeR.sessions >= 2){
+      out.next.push(it.name + ' → ' + nudgeR.how + ' (' + nudgeR.text.toLowerCase().split(' — ')[0] + ')');
+      return;
+    }
     if(rr !== null){
       var stepE = newL ? ((newL < 25) ? 2.5 : increment(it.eq || guessEquip(it.name, newL))) : 0;
       if(rr >= 3 && newL){
@@ -3189,6 +3423,131 @@ function maxedStreak(ref, beforeKey){
   return run;
 }
 
+/* Did this session go better than the one before it? Load decides first; where
+   the load is the same, total reps break the tie. Assistance runs backwards —
+   less help is progress — so betterLoad settles the direction there. */
+function progressDir(now, before, name){
+  if(!now || !before) return '';
+  var a = topLoad(now), b = topLoad(before);
+  if(a !== b){
+    if(isAssisted(name)) return betterLoad(name, a, b) ? 'up' : 'down';
+    return a > b ? 'up' : 'down';
+  }
+  function reps(it){
+    return (it.sets||[]).map(Number).filter(function(r){ return r>0; })
+                        .reduce(function(x,y){ return x+y; }, 0);
+  }
+  var ra = reps(now), rb = reps(before);
+  if(ra === rb) return 'same';
+  return ra > rb ? 'up' : 'down';
+}
+
+/* The most recent sessions that actually contain this movement. */
+function priorSessions(ref, beforeKey, limit){
+  var keys = Object.keys(state.sessions)
+    .filter(function(k){ return isKey(k) && k < beforeKey; }).sort().reverse();
+  var out = [];
+  for(var i=0;i<keys.length && out.length < (limit||6); i++){
+    var items = state.sessions[keys[i]].items || [];
+    for(var j=0;j<items.length;j++){
+      var it = items[j];
+      if(matchesRef(it, ref) && (it.sets||[]).some(function(r){ return +r>0; })){
+        out.push({ k:keys[i], it:it });
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/* The mirror of maxedStreak: sessions in a row she rated easy. */
+function easyStreak(ref, beforeKey){
+  var h = priorSessions(ref, beforeKey, 6), run = 0;
+  for(var i=0;i<h.length;i++){
+    var r = lastRir(h[i].it);
+    if(r !== null && r >= 3) run++; else break;
+  }
+  return run;
+}
+
+/* Sessions in a row at identical top load AND identical top reps. Rating it is
+   optional here — doing the exact same thing three times running is its own
+   signal, and it is the commonest way a lift quietly stops progressing. */
+function flatStreak(ref, beforeKey){
+  var h = priorSessions(ref, beforeKey, 6);
+  if(h.length < 2) return 0;
+  function sig(it){
+    var reps = (it.sets||[]).map(Number).filter(function(r){ return r>0; });
+    return topLoad(it) + '@' + (reps.length ? Math.max.apply(null, reps) : 0) + 'x' + reps.length;
+  }
+  var first = sig(h[0].it), run = 1;
+  for(var i=1;i<h.length;i++){
+    if(sig(h[i].it) === first) run++; else break;
+  }
+  return run;
+}
+
+/* The top of the rep range the app would prescribe for this movement. */
+function repCeiling(name){
+  var r = REPS_BY_ROLE[roleOf(name)] || '8-12';
+  var m = String(r).match(/(\d+)\s*-\s*(\d+)/);
+  return m ? +m[2] : 12;
+}
+
+/* "This has been too easy, repeatedly — move something."
+   Which lever depends on where the reps already sit: past the top of the range
+   there is little left to gain from more of them, so the weight goes up and the
+   reps drop back; short of the top, reps are the cheaper step. Bodyweight work
+   that cannot be loaded gets a set or a slower tempo instead.
+   It deliberately needs a repeat. One easy session is just a good day, and a
+   prompt that fires after every good day is a prompt she will learn to ignore. */
+function progressNudge(ref, beforeKey){
+  var horizon = beforeKey || shiftKey(todayKey(), 1);
+  var h = priorSessions(ref, horizon, 6);
+  if(!h.length) return null;
+  var it = h[0].it, name = it.name;
+  if(isAssisted(name)) return null;           /* assistance runs the other way */
+  var u = unitOf(it);
+  if(u !== 'reps' && it.kind !== 'hold') return null;
+
+  var easy = easyStreak(ref, horizon);
+  var flat = flatStreak(ref, horizon);
+  if(easy < 2 && flat < 3) return null;
+
+  var reps = (it.sets||[]).map(Number).filter(function(r){ return r>0; });
+  var top = reps.length ? Math.max.apply(null, reps) : 0;
+  var load = topLoad(it);
+  var ceiling = repCeiling(name);
+  var sets = reps.length;
+
+  var lever, how;
+  if(it.kind === 'hold'){
+    lever = 'time';
+    how = 'add 10 to 15 seconds, or hold it with a weight on your hips';
+  } else if(!load){
+    lever = sets < 4 ? 'sets' : 'load';
+    how = sets < 4
+      ? 'add a fourth set, or slow the lowering to a count of three'
+      : 'time to load it — hold a dumbbell, or move to the weighted version';
+  } else if(top >= ceiling){
+    lever = 'load';
+    var step = increment(it.eq || guessEquip(name, load));
+    how = 'go up to ' + (load + step) + ' lb and let the reps drop back to '
+        + Math.max(6, ceiling - 4) + '-' + ceiling;
+  } else {
+    lever = 'reps';
+    how = 'stay at ' + load + ' lb and work up to ' + ceiling + ' reps before adding weight';
+  }
+
+  var why = easy >= 2
+    ? 'rated easy ' + easy + ' sessions running'
+    : 'same weight and reps ' + flat + ' sessions running';
+
+  return { name:name, easy:easy, flat:flat, lever:lever, how:how,
+           sessions: Math.max(easy, flat),
+           text: why.charAt(0).toUpperCase() + why.slice(1) + ' — ' + how + '.' };
+}
+
 function summarise(it){
   if(it.kind === 'cardio'){
     return cardioSummary(it) || '—';
@@ -3518,7 +3877,15 @@ function groupTally(days){
       if(it.kind === 'cardio' || it.kind === 'prep' || it.kind === 'cool') return;
       var g = GROUP_OF[moveKey(it.name)];
       if(!g || g === 'Cardio') return;
-      (it.sets||[]).forEach(function(r){ if(+r>0) out[g]++; });
+      var counted = 0;
+      (it.sets||[]).forEach(function(r){ if(+r>0){ out[g]++; counted++; } });
+      /* A session with her trainer often comes back with the exercises written
+         down but not the rep counts. Those sets happened; requiring reps > 0
+         made the app blind to exactly the sessions it most needs to see, so a
+         full-body trainer day on Tuesday did not stop it prescribing the same
+         muscles on Wednesday. An entry that exists with no numbers counts its
+         set slots. */
+      if(!counted && (it.sets||[]).length) out[g] += Math.min((it.sets||[]).length, 4);
     });
   });
   return out;
@@ -3707,9 +4074,27 @@ function timesDone(focus){
 function familyOf(focus){
   if(/pull/i.test(focus)) return 'pull';
   if(/push/i.test(focus)) return 'push';
-  if(/leg|glute|hamstring|quad/i.test(focus)) return 'legs';
+  if(/leg|glute|hamstring|quad|lower/i.test(focus)) return 'legs';
   if(/cardio/i.test(focus)) return 'cardio';
+  if(/upper|arms|chest|back|shoulder/i.test(focus)) return 'upper';
+  if(/full body/i.test(focus)) return 'full';
   return 'mixed';
+}
+
+/* Do two sessions overlap enough that doing them back to back trains the same
+   thing twice? Her trainer works in broad shapes — full body, upper, lower —
+   and the old check only compared pull/push/legs, so 'Full body' came back as
+   'mixed', matched nothing, and a full-body trainer day on Tuesday did not stop
+   the app prescribing chest on Wednesday. */
+function familiesClash(a, b){
+  if(!a || !b) return false;
+  if(a === b) return true;
+  var wide = { full:['pull','push','legs','upper','full','mixed'],
+               mixed:['pull','push','legs','upper','full','mixed'],
+               upper:['pull','push','upper'] };
+  if(wide[a] && wide[a].indexOf(b) > -1) return true;
+  if(wide[b] && wide[b].indexOf(a) > -1) return true;
+  return false;
 }
 
 function pickFocus(){
@@ -3756,7 +4141,7 @@ function pickFocus(){
     if(!groups) return;
     var vol = groups.reduce(function(a,g){ return a + (tally[g]||0); }, 0) / groups.length;
     var rest = daysSince(lastTrained(f));
-    var sameFamily = (familyOf(f) === lastFamily && lastGap < 2);
+    var sameFamily = (lastGap < 2 && familiesClash(familyOf(f), lastFamily));
     scored.push({ f:f, vol:vol, rest:rest, ready: rest >= 2 && !sameFamily });
   });
   if(!scored.length) return cardioAllowed ? 'Cardio & core' : 'Full body';
@@ -3774,10 +4159,17 @@ function pickFocus(){
 
 /* rounding to what the gym actually offers */
 function increment(eq){
-  if(eq === 'Dumbbell') return 2.5;
+  if(eq === 'Dumbbell' || eq === 'Bench') return 2.5;        /* dumbbells on a bench */
   if(eq === 'Weight plate') return 2.5;
-  if(eq === 'Barbell') return 5;
+  if(eq === 'Kettlebell') return 5;                          /* they come in jumps */
+  /* a bar takes plates in pairs, so the smallest honest step is two 2.5s */
+  if(isBarEquip(eq)) return 5;
   return 5;                                                 // stacks
+}
+/* Equipment where no number makes sense, so the app asks for reps or time. */
+function unloadable(eq){
+  return eq === 'Bodyweight' || eq === 'TRX' || eq === 'Pull-up bar'
+      || eq === 'Box' || eq === 'Band';
 }
 function roundTo(v, step){ return Math.round(v/step)*step; }
 
@@ -3884,9 +4276,19 @@ function prescribe(ref, mode){
   var step = (L < 25) ? 2.5 : increment(eq);
   var out, why;
 
+  /* A bar lift can never be prescribed below what the empty bar weighs —
+     "go up to 20 lb" on a 30 lb bar is not a thing she can do.
+     Unless she records plates only: her skull crushes sit at 10 lb on a 30 lb
+     bar, so that number is what she added, not the total. Rewriting it to 30
+     would triple her load, and telling her the bar is included would be a lie.
+     Where her own numbers run below the bar, the app keeps quiet and uses her
+     convention instead of imposing one. */
+  var barRaw = barWeightFor(eq);
+  var bar = (barRaw && L && L < barRaw) ? 0 : barRaw;
+  function floorToBar(v){ return (bar && v && v < bar) ? bar : v; }
   function bump(pct){
     var t = roundTo(L*pct, step);
-    return (t > L) ? t : L + step;
+    return floorToBar((t > L) ? t : L + step);
   }
 
   if(isAssisted(name)){
@@ -3933,7 +4335,7 @@ function prescribe(ref, mode){
     var fl = (rir === 0 && /hinge|squat|lunge|legpress/.test(String(moveKey(name)||''))) || (rir === 0 && unitOf(it) !== 'reps')
       ? 'You maxed this out last time. It loads your lower back, so stop the set when the position starts to break rather than pushing the last rep.'
       : '';
-    return { load:out, eq:eq, ps:!!it.ps, why:why, rir:rir, flag:fl };
+    return { load:out, eq:eq, ps:!!it.ps, why:why, rir:rir, flag:fl, bar:bar };
   }
 
   /* no effort logged — fall back to rep counts, which is all the app used to have */
@@ -3950,7 +4352,7 @@ function prescribe(ref, mode){
     out = Math.max(step, roundTo(L*0.92, step));
     why = 'back off slightly from '+L+' lb, you only managed '+top;
   }
-  return { load:out, eq:eq, ps:!!it.ps, why:why };
+  return { load:out, eq:eq, ps:!!it.ps, why:why, bar:bar };
 }
 
 /* Cardio days run on minutes, not sets — so they get their own builder.
@@ -4049,6 +4451,11 @@ function designCardioDay(opts, mode, flags){
     });
   });
 
+  /* A cardio day is built by its own function, which meant it never went
+     through the zone grouping and could send her mat -> free -> mat -> free
+     for five core exercises. */
+  blocks = repairSupersets(orderByZone(blocks));
+
   return {
     focus:'Cardio & core', mode:mode, flags:flags, blocks:blocks,
     warm:0, cardio:0, cardioDay:true, primary:primary.n,
@@ -4083,14 +4490,14 @@ function zoneOf(name, eq){
 
   /* Done on the floor whatever she is holding. A dead bug with a dumbbell is
      still a dead bug on the mat, so equipment does not move these. */
-  if(/dead ?bug|bird ?dog|plank|bear |bear$|crawl|hollow|roll ?out|glute bridge|hip thrust|clam|crunch|sit ?up|leg raise|flutter|jack ?knife|stretch|foam|cat ?cow|wall sit/.test(n)) return 'mat';
+  if(/dead ?bug|bird ?dog|plank|bear |bear$|crawl|hollow|roll ?out|glute bridge|hip thrust|clam|crunch|sit ?up|leg raise|flutter|jack ?knife|stretch|foam|cat ?cow|wall sit|butterfly|toe ?tap| taps?$/.test(n)) return 'mat';
 
   /* Hanging and bar work lives at the rack and the assisted machine. */
   if(/dead ?hang|bar hang|pull ?up|chin ?up|\bdip\b|dips/.test(n)) return 'machines';
 
   /* Position-flexible work: a Pallof press is at the cable stack, the band
      version is on the mat. Here the kit decides, not the name. */
-  if(/pallof|woodchop|wood chop|russian twist|anti.?rot/.test(n)){
+  if(/pallof|woodchop|wood chop|russian twist|anti.?rot|figure ?8/.test(n)){
     if(e === 'cable' || /cable/.test(n)) return 'cable';
     return 'mat';
   }
@@ -4304,13 +4711,29 @@ function designSession(opts){
   var pool = poolFor(focus).filter(function(x){ return !isHidden(x.n); });
   if(mode === 'easy') pool = pool.filter(function(x){ return x.n !== 'Romanian deadlift'; });
 
-  /* rotate within each role so a rebuild surfaces genuinely different work,
-     while keeping compounds ahead of accessories and core at the end */
+  /* Rotate within each movement pattern, not across the whole list.
+     Shifting the whole list by one barely changed anything, because
+     pickDistinct takes the first candidate it meets for each pattern — so a
+     shift only mattered when it happened to move that exact entry. With eight
+     triceps movements in the pool, six rebuilds produced the same one every
+     time. Rotating pattern by pattern means variant 1 genuinely gets the
+     second-choice triceps movement, variant 2 the third, and everything she
+     has logged comes round in turn. */
   var v = (opts.variant || 0) + timesDone(focus);
   function rotate(list){
-    if(!list.length || !v) return list;
-    var n = v % list.length;
-    return list.slice(n).concat(list.slice(0, n));
+    if(!list.length) return list;
+    var groups = [], at = {};
+    list.forEach(function(x){
+      var k = dedupeKeys(x).join('+');
+      if(at[k] === undefined){ at[k] = groups.length; groups.push([]); }
+      groups[at[k]].push(x);
+    });
+    var out = [];
+    groups.forEach(function(g){
+      var n = v % g.length;
+      out = out.concat(g.slice(n)).concat(g.slice(0, n));
+    });
+    return out;
   }
   var mains = rotate(pool.filter(function(x){ return x.role === 'main'; }));
   var accs  = rotate(pool.filter(function(x){ return x.role === 'acc'; }));
@@ -4339,7 +4762,7 @@ function designSession(opts){
     var p = prescribe(x.n, mode);
     return {
       name:x.n, sets:setCount, reps:x.reps, load:p.load, eq:p.eq || guessEquip(x.n, 0),
-      ps:p.ps, why:p.why, note:x.note, ss:x.ss, role:x.role
+      ps:p.ps, why:p.why, note:x.note, ss:x.ss, role:x.role, bar:p.bar || 0
     };
   });
 
@@ -4767,9 +5190,12 @@ function renderLog(){
     + '</div>';
 
   var plates='', cap=28, total=Math.min(st.sets,cap);
-  for(var i=0;i<cap;i++) plates += '<div class="plate'+(i<total?'':' empty')+'"></div>';
+  for(var i=0;i<cap;i++) plates += '<div class="plate'+(i<total?'':' pl-off')+'"></div>';
 
-  h += '<div class="session-head"><div class="sh-top"><select data-act="type">'
+  /* the banner takes the colour of the day, so the top of the screen says
+     what kind of session this is before she has read a word of it */
+  var headTint = s.type ? dayTint(dayOfFocus(s.type)) : '';
+  h += '<div class="session-head tinted '+headTint+'"><div class="sh-top"><select data-act="type">'
     + '<option value="">— session type —</option>';
   TYPES.forEach(function(t){ h += '<option'+(s.type===t?' selected':'')+'>'+esc(t)+'</option>'; });
   h += '</select><div class="sh-stats">'
@@ -4832,10 +5258,28 @@ function renderLog(){
     + (s.periodStart ? '\u25cf Period started this day' : 'Mark period start \u2014 optional, only if you are not reading it off Oura')
     + '</button></div>';
 
+  /* Bar weights. Hers is a 30 lb bar, not the 45 lb Olympic bar these numbers
+     usually assume, so barbell suggestions would otherwise be impossible at the
+     bottom end — "go to 20 lb" on a 30 lb bar is not a thing she can do. */
+  if(barsOpen){
+    h += '<div class="barset"><div class="lbl">What your bars weigh, empty</div>';
+    Object.keys(BAR_DEFAULTS).forEach(function(eq){
+      h += '<div class="barrow"><span>'+esc(eq)+'</span>'
+        + '<input inputmode="decimal" value="'+barWeightFor(eq)+'" data-act="barw" data-k="'+esc(eq)+'" '
+        + 'aria-label="'+esc(eq)+' weight in pounds"><span class="u">lb</span></div>';
+    });
+    h += '<div class="footnote" style="margin-top:2px">Suggestions for these never drop below the empty bar, '
+      + 'and plates go on in pairs, so the smallest honest step is 5&nbsp;lb.</div></div>';
+  }
+  h += '<button class="cyclebtn'+(barsOpen?' on':'')+'" data-act="barsopen">'
+    + (barsOpen ? 'Done with bar weights' : 'Set what your bars weigh — optional')
+    + '</button>';
+
   var BACK = ['Fine','Aware','Achy','Sore'];
   h += '<div class="backcheck"><div class="lbl">Back check</div><div class="opts">';
   BACK.forEach(function(b){
-    h += '<button data-act="back" data-v="'+b+'" aria-pressed="'+(s.back===b)+'">'+b+'</button>';
+    h += '<button class="bk-'+b.toLowerCase()+'" data-act="back" data-v="'+b+'" '
+      + 'aria-pressed="'+(s.back===b)+'">'+b+'</button>';
   });
   h += '</div></div>';
 
@@ -4856,6 +5300,11 @@ function renderLog(){
             : (it.kind==='hold' ? ' hold'
             : (it.kind==='prep' ? ' prep' : (it.kind==='cool' ? ' cool' : '')));
     if(it.ss) cls += ' ss';
+    /* a pull movement reads periwinkle, a push one rose, and so on: the one
+       element repeated down the whole screen carries the colour */
+    if(it.kind !== 'prep' && it.kind !== 'cool'){
+      cls += ' tinted ' + dayTint(dayGroupOf(it.name));
+    }
     if((it.kind==='prep' || it.kind==='cool') && it.done) cls += ' done';
     h += '<div class="card'+cls+'" data-cid="'+it.id+'">'
       + '<div class="card-top"><div class="idx">'+pad(idx+1)+'</div>'
@@ -4921,12 +5370,47 @@ function renderLog(){
 
     if(it.tgt) h += '<div class="lastline">Target &middot; <b>'+esc(it.tgt)+'</b></div>';
 
-    var prev = prevPerformance(refOf(it), cur);
-    if(prev){
-      var pk = eqOf(prev.it);
-      h += '<div class="lastline">Last &middot; '+fmtShort(prev.k)
-        + (variantsOf(it.name).length > 1 && pk ? ' &middot; '+esc(String(prev.it.eq||pk)) : '')
-        + ' &middot; <b>'+esc(summarise(prev.it))+'</b></div>';
+    /* The last few sessions on this movement, newest first, with an arrow
+       against the session before it. One "Last · 60 lb × 12" line could not
+       tell her whether she was climbing or had just come off a deload — that
+       only shows up when three or four sit next to each other. */
+    var hist = priorSessions(refOf(it), cur, 8);
+    if(hist.length){
+      var allOpen = !!histOpen[it.id];
+      var show = allOpen ? hist.length : Math.min(3, hist.length);
+      var manyKits = variantsOf(it.name).length > 1;
+      h += '<div class="exhist"><div class="hh">On this exercise</div>';
+      for(var hi = 0; hi < show; hi++){
+        var e = hist[hi], older = hist[hi+1];
+        var dir = older ? progressDir(e.it, older.it, it.name) : '';
+        h += '<div class="hrow">'
+          + '<span class="hdate">'+esc(fmtShort(e.k).replace(/^\w+ /,''))+'</span>'
+          + '<span class="hval">'+esc(summarise(e.it))
+          + (manyKits && eqOf(e.it) ? ' <i>'+esc(String(e.it.eq || eqOf(e.it)))+'</i>' : '')
+          + '</span>'
+          + (anyRir(e.it) ? '<span class="heff">'+esc(effortTrail(e.it))+'</span>' : '<span class="heff"></span>')
+          + '<span class="hdir '+esc(dir)+'">'
+          + (dir === 'up' ? '↑' : dir === 'down' ? '↓' : dir === 'same' ? '=' : '')
+          + '</span></div>';
+      }
+      if(hist.length > 3){
+        h += '<button class="hmore" data-act="histmore" data-id="'+it.id+'">'
+          + (allOpen ? 'Show fewer' : 'All ' + hist.length + ' sessions')
+          + '</button>';
+      }
+      /* the arrows compare one session with the one before, so with a single
+         row there is nothing to compare and the legend is just noise */
+      if(show > 1){
+        h += '<div class="hlegend">↑ heavier or more reps &middot; ↓ lighter or fewer '
+          + '&middot; = unchanged</div>';
+      }
+      h += '</div>';
+    }
+
+    /* a lift that has stopped moving, said once, where she is standing over it */
+    var nudge = progressNudge(refOf(it), cur);
+    if(nudge){
+      h += '<div class="nudge"><b>Move it on</b> ' + esc(nudge.text) + '</div>';
     }
 
     if(it.kind==='cardio'){
@@ -5347,6 +5831,77 @@ function lastUseOf(name){
   return null;
 }
 
+/* Every exercise in the same muscle group as the one she wants to replace,
+   as a native dropdown so the phone gives her its own picker. Drawn from the
+   whole library rather than just this plan's pool, because the point is her
+   choice, not the app's shortlist. Anything switched off, already in the plan,
+   or that the app will not prescribe on safety grounds is left out. Each
+   option carries what she last lifted on it, which is the thing that actually
+   decides which one she picks. */
+function swapAlternatives(block){
+  var want = regionOf(block.name);
+  var inPlan = {};
+  ((rxPlan && rxPlan.blocks) || []).forEach(function(x){ inPlan[x.name.toLowerCase()] = 1; });
+  var seen = {}, out = [];
+  knownExercises().forEach(function(n){
+    var low = n.toLowerCase();
+    if(seen[low] || inPlan[low]) return;
+    seen[low] = 1;
+    if(isHidden(n)) return;
+    if(guessKind(n) === 'cardio') return;
+    if(regionOf(n) !== want) return;
+    if(!autoPrescribable(n)) return;
+    var lu = lastUseOf(n);
+    out.push({ n:n, last:(lu ? lu.text : ''), when:(lu ? lu.k : ''),
+               times:timesLogged(n) });
+  });
+  /* the ones she actually uses first, most recent before that, then by name */
+  out.sort(function(a, b){
+    return (b.times ? 1 : 0) - (a.times ? 1 : 0)
+        || (a.when > b.when ? -1 : a.when < b.when ? 1 : 0)
+        || a.n.localeCompare(b.n);
+  });
+  return out;
+}
+function swapPickerHtml(blk, ix){
+  var alts = swapAlternatives(blk);
+  var group = regionOf(blk.name);
+  if(!alts.length){
+    return '<div class="rxswapbox"><div class="sl">Nothing else in ' + esc(group)
+      + ' that is switched on and not already in this plan.</div></div>';
+  }
+  var h = '<div class="rxswapbox">'
+    + '<div class="sl">Swap for another ' + esc(String(group).toLowerCase()) + ' exercise</div>'
+    + '<select class="swapsel" data-act="rxpick" data-i="' + ix + '" '
+    + 'aria-label="Choose a replacement for ' + esc(blk.name) + '">'
+    + '<option value="">' + esc(blk.name) + ' \u2014 keep this one</option>';
+  alts.forEach(function(a){
+    h += '<option value="' + esc(a.n) + '">' + esc(a.n)
+      + (a.last ? ' \u2014 last ' + esc(a.last) : ' \u2014 never logged') + '</option>';
+  });
+  h += '</select>'
+    + '<div class="footnote" style="margin:4px 0 0">' + alts.length + ' to choose from. '
+    + 'Ones you have done come first.</div></div>';
+  return h;
+}
+
+/* The pastel class for a training day. One place, so the chooser chip and the
+   group heading can never drift apart. */
+var DAY_TINT = { 'Pull':'d-pull', 'Push':'d-push', 'Legs':'d-legs',
+                 'Core':'d-core', 'Cardio':'d-cardio', 'Other':'d-other' };
+function dayTint(group){ return DAY_TINT[group] || 'd-other'; }
+/* a session label such as "Legs — quad" or "Cardio & core" to its day colour */
+function dayOfFocus(label){
+  var n = String(label || '').toLowerCase();
+  if(/pull/.test(n)) return 'Pull';
+  if(/push/.test(n)) return 'Push';
+  if(/leg|glute|hamstring|quad|lower/.test(n)) return 'Legs';
+  if(/cardio/.test(n)) return 'Cardio';
+  if(/core/.test(n)) return 'Core';
+  if(/upper|full body/.test(n)) return 'Push';
+  return 'Other';
+}
+
 function exerciseRosterHtml(){
   var groups = libraryByDay();
   var order = ['Pull','Push','Legs','Core','Cardio','Other'];
@@ -5365,8 +5920,21 @@ function exerciseRosterHtml(){
   });
 
   var h = '<div class="eyebrow">Every exercise &middot; '+total+' movements, '+off+' switched off</div>'
-    + '<div class="footnote" style="margin-top:0">Tap a name for what you last lifted on it, its history, '
-    + 'and a demo. Switch one off and it stops appearing in plans, suggestions and search.</div>';
+    + '<div class="footnote" style="margin-top:0">Pick a group to open it. Tap a name for what you last '
+    + 'lifted on it, its history and a demo, or <b>+ Log</b> to drop it straight into today.</div>';
+
+  /* One group at a time. The whole list in one scroll meant reaching core
+     exercises involved scrolling past every pull and push movement first. */
+  h += '<div class="libjump">';
+  order.forEach(function(g){
+    var n = (groups[g]||[]).length;
+    if(!n) return;
+    h += '<button class="tinted '+dayTint(g)+'" data-act="libgroup" data-v="'+esc(g)+'" '
+      + 'aria-pressed="'+(libGroup===g)+'">'
+      + esc(g) + '<span>' + n + '</span></button>';
+  });
+  h += '<button data-act="libgroup" data-v="all" aria-pressed="'+(libGroup==='all')+'">All</button>'
+    + '</div>';
 
   if(unplaced){
     h += '<div class="rxflag" style="margin-top:8px"><strong>'+unplaced+' exercise'+(unplaced===1?'':'s')
@@ -5374,12 +5942,18 @@ function exerciseRosterHtml(){
       + 'comes back around. Tap it and pick a day.</div>';
   }
 
+  if(!libGroup){
+    h += '<div class="footnote" style="margin-top:10px">Nothing open. Choose a group above.</div>';
+    return h;
+  }
   order.forEach(function(g){
     var list = groups[g] || [];
     if(!list.length) return;
-    h += '<div class="libgroup"><div class="libhead">'+esc(g)+' <span>'+list.length+'</span></div>'
+    if(libGroup !== 'all' && libGroup !== g) return;
+    h += '<div class="libgroup tinted '+dayTint(g)+'">'
+      + '<div class="libhead tinted">'+esc(g)+' <span>'+list.length+'</span></div>'
       + '<div class="libblurb">'+esc(blurb[g]||'')+'</div>'
-      + '<table class="libtable"><thead><tr><th>Exercise</th><th>Last done</th><th>Use</th></tr></thead><tbody>';
+      + '<table class="libtable"><thead><tr><th>Exercise</th><th>Last done</th><th></th></tr></thead><tbody>';
 
     list.forEach(function(x){
       var hid = isHidden(x.name);
@@ -5395,7 +5969,10 @@ function exerciseRosterHtml(){
         + (exMeta(x.name) ? '<span class="libtag mine">yours</span>' : '')
         + '</button></td>'
         + '<td class="libmus">'+cell+'</td>'
-        + '<td><button class="libtoggle'+(hid?'':' on')+'" data-act="libtoggle" data-n="'+esc(x.name)+'" '
+        + '<td class="libacts">'
+        + '<button class="libadd" data-act="libadd" data-n="'+esc(x.name)+'" '
+        + 'aria-label="Add '+esc(x.name)+' to the log">+ Log</button>'
+        + '<button class="libtoggle'+(hid?'':' on')+'" data-act="libtoggle" data-n="'+esc(x.name)+'" '
         + 'aria-pressed="'+(!hid)+'" aria-label="'+(hid?'Show ':'Hide ')+esc(x.name)+'">'
         + (hid ? 'OFF' : 'ON') + '</button></td></tr>';
 
@@ -5591,7 +6168,10 @@ function renderPlan(){
       var dose = b.dose ? b.dose
         : (b.sets + ' \u00d7 ' + b.reps
            + (b.load === null ? ' \u2014 find your weight'
-              : (b.load ? ' @ ' + b.load + ' lb' + (b.ps ? ' per side' : '') : ' @ bodyweight')));
+              : (b.load ? ' @ ' + b.load + ' lb' + (b.ps ? ' per side' : '')
+                  /* say so, because 35 lb on a 30 lb bar is one small plate a side */
+                  + (b.bar ? ' (bar included \u2014 yours is ' + b.bar + ' lb)' : '')
+                 : ' @ bodyweight')));
       var open = (rxOpen === b.name);
       /* the session is grouped by where in the gym it happens, so say where */
       var z = blockZone(b);
@@ -5612,6 +6192,9 @@ function renderPlan(){
         + '<button class="rxswap" data-act="rxswap" data-i="'+i+'" '
         + 'aria-label="Swap '+esc(b.name)+' for something else" title="Swap this one">&#8646;</button>'
         + '</div>';
+      if(rxSwapAt === i){
+        h += swapPickerHtml(b, i);
+      }
       if(open){
         h += '<div class="rxform"><div class="rxopen">'
           + (patternLabel(b.name) ? '<div class="pat">'+esc(patternLabel(b.name))+'</div>' : '')
@@ -5841,6 +6424,33 @@ view.addEventListener('click', function(e){
   else if(a==='holdstart'){ startHold(b.dataset.id, +b.dataset.i); }
   else if(a==='holdstop'){ stopHold(false); }
   else if(a==='ps'){ var ip=find(s,b.dataset.id); ip.ps = !ip.ps; save(); render(); }
+  else if(a==='barsopen'){ barsOpen = !barsOpen; render(); }
+  else if(a==='histmore'){
+    var hid2 = b.dataset.id;
+    if(histOpen[hid2]) delete histOpen[hid2]; else histOpen[hid2] = 1;
+    render();
+  }
+  else if(a==='libgroup'){
+    libGroup = (libGroup === b.dataset.v ? '' : b.dataset.v);
+    libOpen = ''; libEdit = '';
+    render();
+  }
+  else if(a==='libadd'){
+    var want2 = b.dataset.n;
+    var already = (session(cur).items || []).some(function(x){
+      return String(x.name).toLowerCase() === String(want2).toLowerCase();
+    });
+    if(already){ toast(want2 + ' is already in this session'); return; }
+    if(!addNamed(want2)){ return; }
+    /* straight to the log so she can put numbers in it */
+    tab = 'log';
+    document.querySelectorAll('.tab').forEach(function(t){
+      t.setAttribute('aria-selected', t.dataset.tab === 'log');
+    });
+    render();
+    try { window.scrollTo(0, 0); } catch(e){}
+    toast(want2 + ' added to ' + fmtShort(cur));
+  }
   else if(a==='effort'){
     var ie = find(s, b.dataset.id);
     if(!ie) return;
@@ -5947,30 +6557,13 @@ view.addEventListener('click', function(e){
     render();
   }
   else if(a==='rxswap'){
+    /* opens the picker rather than swapping blind: it used to take the first
+       alternative it found, which is not a choice */
     if(!rxPlan) return;
-    var ix = +b.dataset.i, cur2 = rxPlan.blocks[ix];
-    if(!cur2) return;
-    var inPlan = {};
-    rxPlan.blocks.forEach(function(x){ inPlan[x.name] = 1; });
-    var wantRegion = regionOf(cur2.name);
-    var sameRegion = (rxPlan.pool||[]).filter(function(x){
-      return !inPlan[x.n] && regionOf(x.n) === wantRegion;
-    });
-    var sameRole = (rxPlan.pool||[]).filter(function(x){
-      return !inPlan[x.n] && x.role === cur2.role;
-    });
-    var alts = sameRegion.length ? sameRegion : sameRole;
-    if(!alts.length){ toast('No other option for that slot'); return; }
-    var pick = alts[0];
-    var pr = prescribe(pick.n, rxPlan.mode);
-    rxPlan.blocks[ix] = {
-      name:pick.n, sets:cur2.sets, reps:pick.reps, load:pr.load,
-      eq:pr.eq || guessEquip(pick.n, 0), ps:pr.ps, why:pr.why,
-      note:pick.note, ss:pick.ss, role:pick.role
-    };
+    var ix = +b.dataset.i;
+    rxSwapAt = (rxSwapAt === ix ? -1 : ix);
     rxOpen = '';
     render();
-    toast('Swapped for ' + pick.n);
   }
   else if(a==='rxload'){
     var r = rxPlan; if(!r) return;
@@ -6146,6 +6739,13 @@ view.addEventListener('input', function(e){
     if(!it3.loads) it3.loads = (it3.sets||[]).map(function(){ return +it3.weight||0; });
     it3.loads[+el.dataset.i] = clampField(el, 'load', 0) || 0; softStats(); save();
   }
+  else if(a==='barw'){
+    state.bars = state.bars || {};
+    var bv = clampField(el, 'load', null);
+    if(bv === null || bv === 0) delete state.bars[el.dataset.k];
+    else state.bars[el.dataset.k] = bv;
+    save();
+  }
   else if(a==='f'){
     var i2=find(s, el.dataset.id);
     i2[el.dataset.k] = clampField(el, el.dataset.k, 0) || 0; softStats(); save();
@@ -6204,6 +6804,27 @@ view.addEventListener('change', function(e){
   else if(a==='unitsel'){ find(session(cur), el.dataset.id).unit = el.value; save(); render(); }
   else if(a==='pickdate'){ if(el.value){ cur = el.value; render(); } }
   else if(a==='pick'){ progressPick = el.value; render(); }
+  else if(a==='rxpick'){
+    if(!rxPlan){ return; }
+    var ix = +el.dataset.i, slot = rxPlan.blocks[ix], want = el.value;
+    if(!slot || !want){ rxSwapAt = -1; render(); return; }
+    var poolHit = (rxPlan.pool || []).filter(function(x){ return x.n === want; })[0];
+    var pr = prescribe(want, rxPlan.mode);
+    rxPlan.blocks[ix] = {
+      name: want,
+      sets: slot.sets,
+      reps: (poolHit && poolHit.reps) || REPS_BY_ROLE[roleOf(want)] || slot.reps,
+      load: pr.load, eq: pr.eq || guessEquip(want, 0), ps: pr.ps, why: pr.why,
+      note: (poolHit && poolHit.note) || '',
+      /* a swapped-in movement may live in another part of the gym, so the
+         pairing and the ordering both have to be worked out again */
+      ss: '', role: (poolHit && poolHit.role) || roleOf(want), bar: pr.bar || 0
+    };
+    rxPlan.blocks = repairSupersets(orderByZone(rxPlan.blocks));
+    rxSwapAt = -1; rxOpen = '';
+    render();
+    toast('Swapped in ' + want);
+  }
 });
 
 view.addEventListener('change', function(e){
@@ -6271,20 +6892,29 @@ function placeItem(sess, it){
   sess.items.push(it);
 }
 
-function addItem(){
-  var el = document.getElementById('newname'); if(!el) return;
-  var name = el.value.trim();
-  if(!name){ el.focus(); return; }
-  var kind = newKind, g = guessKind(name);
-  if(g!=='lift') kind = g;
+/* Put a named exercise into the open day. Split out of addItem so the exercise
+   list can add straight to the log without a second copy of this. */
+function addNamed(name, kindHint){
+  name = String(name || '').trim();
+  if(!name) return null;
+  var kind = kindHint || newKind, g = guessKind(name);
+  if(g !== 'lift') kind = g;
   var it = { id:uid(), name:name, kind:kind };
   if(kind==='cardio'){ it.minutes=0; it.incline=0; it.speed=0; }
   else if(kind==='hold'){ it.sets=[null,null,null]; }
   else { it.weight=0; it.sets=[null,null,null]; it.loads=[0,0,0]; }
   if(kind!=='cardio') it.eq = guessEquip(name, 0);
   placeItem(session(cur), it);
-  if(LIBRARY.indexOf(name)<0) LIBRARY.push(name);
-  save(); render();
+  if(LIBRARY.indexOf(name) < 0) LIBRARY.push(name);
+  save();
+  return it;
+}
+function addItem(){
+  var el = document.getElementById('newname'); if(!el) return;
+  var name = el.value.trim();
+  if(!name){ el.focus(); return; }
+  if(!addNamed(name)) return;
+  render();
   var box = document.getElementById('sugg'); if(box) box.innerHTML = '';
   var f = document.getElementById('newname'); if(f){ f.value = ''; f.focus(); }
 }
@@ -6312,7 +6942,7 @@ function softStats(){
   }
   var plates = document.querySelectorAll('.plate');
   var total = Math.min(st.sets, plates.length);
-  for(var i=0;i<plates.length;i++) plates[i].className = 'plate' + (i<total ? '' : ' empty');
+  for(var i=0;i<plates.length;i++) plates[i].className = 'plate' + (i<total ? '' : ' pl-off');
 }
 
 /* ============ boot ============ */
