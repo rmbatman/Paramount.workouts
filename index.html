@@ -36,7 +36,7 @@
   --d-legs:#F7E7D4;    --d-legs-line:#DCBE98;    --d-legs-ink:#6B4620;
   --d-core:#E6E0F0;    --d-core-line:#BDB2D6;    --d-core-ink:#433663;
   --d-cardio:#D9ECEC;  --d-cardio-line:#9FC6C6;  --d-cardio-ink:#22504F;
-  --d-other:#E8E9E4;   --d-other-line:#D3D4CE;   --d-other-ink:#6A706F;
+  --d-other:#E8E9E4;   --d-other-line:#C7C9C2;   --d-other-ink:#4E5453;
 
   /* the same six, far paler, for filling a whole card */
   --d-pull-soft:#EFF4FA;   --d-push-soft:#FCF3F4;   --d-legs-soft:#FDF7EF;
@@ -131,6 +131,9 @@ main{padding:14px 14px 40px}
   flex:1;min-width:0;appearance:none;background:transparent;border:0;
   color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px;
   letter-spacing:.07em;text-transform:uppercase;padding:0;cursor:pointer;
+  /* "Legs — hamstring/glute" has never fitted beside the stats at phone width.
+     Without this it is cut mid-letter; with it, it says it is cut. */
+  text-overflow:ellipsis;white-space:nowrap;overflow:hidden;
 }
 .session-head select option{color:#14171A}
 .sh-stats{display:flex;gap:11px;flex:0 0 auto}
@@ -246,6 +249,27 @@ input.num:focus{outline:2px solid var(--brass);outline-offset:-1px;border-color:
   background:#F1F1EC;border-top:0;
 }
 .setchip input.setload:focus{color:var(--ink)}
+/* the set label, now a toggle */
+.setlbl{
+  display:block;width:100%;padding:0;margin:0 0 2px;border:0;background:transparent;
+  font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--steel);cursor:pointer;text-align:center;
+  -webkit-tap-highlight-color:transparent;
+}
+/* Marked as a warm-up, the set has to read as a different KIND of set at a
+   glance — she is scanning for her working sets, and three identical boxes
+   with one small word of difference does not survive a glance at the gym.
+   So the label becomes a filled badge and the whole column takes a tint. */
+.setlbl.on{
+  background:#8A6510;color:#FFF9EA;font-weight:700;border-radius:3px;
+  padding:1px 0;letter-spacing:.14em;
+}
+.setchip.warmset{background:#F6F1E6;border-radius:5px;padding:2px 2px 0;margin:-2px -2px 0}
+.setchip.warmset input{border-style:dashed;color:#6B4E05;background:transparent}
+.warmtag{
+  display:inline-block;margin-left:5px;font-style:normal;font-size:8.5px;
+  letter-spacing:.08em;opacity:.85;vertical-align:1px;
+}
 /* Effort chip. Blank and quiet by default so an unrated set does not look
    unfinished; it only takes on colour once she has actually answered. The
    colour runs cool-to-warm with how little was left in the tank, and the word
@@ -306,6 +330,9 @@ input.num:focus{outline:2px solid var(--brass);outline-offset:-1px;border-color:
   letter-spacing:.1em;text-transform:uppercase;background:transparent;color:var(--steel);
   border:1px solid var(--rule);border-radius:2px;cursor:pointer}
 .hlegend{margin-top:4px;font-size:9.5px;color:var(--steel)}
+.ramprow{margin:1px 0 6px 26px;padding:4px 8px;font-size:11px;line-height:1.45;
+  background:var(--sand);border-left:2px solid var(--brass-lite);color:#6B4E05;
+  overflow-wrap:anywhere}
 
 /* the swap picker under a planned exercise */
 .rxswapbox{margin:2px 0 8px 26px;padding:7px 9px;background:var(--lilac);
@@ -345,24 +372,24 @@ input.num:focus{outline:2px solid var(--brass);outline-offset:-1px;border-color:
 /* ---- the log screen, which is where she actually spends her time ---- */
 /* The banner takes the day's colour. It was solid dark green whatever the
    session was, which told her nothing and made every day look identical. */
-.session-head.tinted{background:var(--tint);border:1px solid var(--tline)}
+.session-head.tinted{background:var(--tint, var(--d-other));border:1px solid var(--tline, var(--d-other-line))}
 .session-head.tinted select,
 .session-head.tinted .sh-stats b,
-.session-head.tinted .sh-stats span{color:var(--tink)}
-.session-head.tinted .sh-stats u{color:var(--tink);opacity:.72}
-.session-head.tinted .plate{background:var(--tink);opacity:.55}
-.session-head.tinted .plate.pl-off{background:var(--tink);opacity:.14}
+.session-head.tinted .sh-stats span{color:var(--tink, var(--d-other-ink))}
+.session-head.tinted .sh-stats u{color:var(--tink, var(--d-other-ink));opacity:.72}
+.session-head.tinted .plate{background:var(--tink, var(--d-other-ink));opacity:.55}
+.session-head.tinted .plate.pl-off{background:var(--tink, var(--d-other-ink));opacity:.14}
 
 /* Each exercise card carries the colour of the day its movement belongs to.
    This is the element repeated down the entire screen, so it is the one that
    decides whether the page reads as coloured or as grey. */
-.card.tinted{background:var(--tsoft);border-left:4px solid var(--tline);border-color:var(--tline)}
-.card.tinted h3{color:var(--tink)}
-.card.tinted .idx{color:var(--tink);opacity:.6}
+.card.tinted{background:var(--tsoft, var(--d-other-soft));border-left:4px solid var(--tline, var(--d-other-line));border-color:var(--tline, var(--d-other-line))}
+.card.tinted h3{color:var(--tink, var(--d-other-ink))}
+.card.tinted .idx{color:var(--tink, var(--d-other-ink));opacity:.6}
 /* the panels inside a card pick up the same family rather than staying grey */
-.card.tinted .exhist{background:rgba(255,255,255,.55);border-color:var(--tline)}
+.card.tinted .exhist{background:rgba(255,255,255,.55);border-color:var(--tline, var(--d-other-line))}
 .card.tinted .setchip input.setload{background:rgba(255,255,255,.6)}
-.card.tinted .seteq,.card.tinted .setunit{border-color:var(--tline)}
+.card.tinted .seteq,.card.tinted .setunit{border-color:var(--tline, var(--d-other-line))}
 .card.tinted.cardio{border-left-color:var(--d-cardio-line)}
 
 /* The back check is a warning scale, so it speaks the warning language rather
@@ -373,14 +400,14 @@ input.num:focus{outline:2px solid var(--brass);outline-offset:-1px;border-color:
 .backcheck button[aria-pressed="true"].bk-sore{background:#F0D8D2;border-color:#C98972;color:var(--warn)}
 
 .libhead.tinted{
-  background:var(--tint);border-bottom-color:var(--tline);color:var(--tink);
+  background:var(--tint, var(--d-other));border-bottom-color:var(--tline, var(--d-other-line));color:var(--tink, var(--d-other-ink));
   padding:6px 9px 5px;border-radius:2px 2px 0 0;
 }
-.libhead.tinted span{color:var(--tink);opacity:.72}
-.libgroup.tinted{border-left:3px solid var(--tline);padding-left:7px}
-.libjump button.tinted{background:var(--tint);border-color:var(--tline);color:var(--tink)}
+.libhead.tinted span{color:var(--tink, var(--d-other-ink));opacity:.72}
+.libgroup.tinted{border-left:3px solid var(--tline, var(--d-other-line));padding-left:7px}
+.libjump button.tinted{background:var(--tint, var(--d-other));border-color:var(--tline, var(--d-other-line));color:var(--tink, var(--d-other-ink))}
 .libjump button.tinted[aria-pressed="true"]{
-  background:var(--tink);border-color:var(--tink);color:var(--paper);
+  background:var(--tink, var(--d-other-ink));border-color:var(--tink, var(--d-other-ink));color:var(--paper);
 }
 .setbtns{display:flex;gap:6px}
 .setbtn{
@@ -1427,17 +1454,21 @@ function migrate(){
   });
 }
 function sessionStats(s){
-  var sets=0, reps=0, vol=0;
+  var sets=0, reps=0, vol=0, warmSets=0;
   (s.items||[]).forEach(function(it){
     if(it.kind==='cardio'||it.kind==='prep'||it.kind==='cool') return;
     var asReps = countsAsReps(it);
     (it.sets||[]).forEach(function(r, i){
-      if(+r > 0) sets++;                    // only count sets actually performed
+      if(!(+r > 0)) return;                 // only count sets actually performed
+      /* a ramp set is preparation, not training: counting it inflated her set
+         totals and her volume, and fed muscle balance that never happened */
+      if(isWarmSet(it, i)){ warmSets++; return; }
+      sets++;
       if(!asReps) return;                   // carries, holds and distances are not reps
       reps += (+r||0); vol += (+r||0) * loadTotal(it, i);
     });
   });
-  return {sets:sets, reps:reps, vol:vol};
+  return {sets:sets, reps:reps, vol:vol, warmSets:warmSets};
 }
 
 /* ============ storage backends ============ */
@@ -2121,37 +2152,59 @@ function mobDose(txt){
 }
 
 /* warm-up keyed to what is planned; stretching keyed to what was actually worked */
+/* Before a session: dynamic work and activation, not static holds. Stretching
+   a muscle cold and still does nothing useful for the lift that follows, and
+   long static holds immediately beforehand can blunt force for a while. These
+   are things that move. */
 var WARMUP = {
-  Back:      [{n:'Band pull-apart',d:'2 × 15',m:'pullapart'},
-              {n:'Light lat pulldown',d:'1 × 12 at half your working weight',m:'vpull'}],
+  Back:      [{n:'Band pull-apart',d:'2 \u00d7 15',m:'pullapart'},
+              {n:'Open book rotation',d:'8 each side, slow',m:'tspine'},
+              {n:'Light lat pulldown',d:'1 \u00d7 12 at half your working weight',m:'vpull'}],
   Chest:     [{n:'Arm circles',d:'10 forwards, 10 back',m:'armcircle'},
-              {n:'Wall push-up',d:'1 × 10',m:'wallpush'}],
+              {n:'Wall slides',d:'1 \u00d7 10, ribs down',m:'wallslide'},
+              {n:'Wall push-up',d:'1 \u00d7 10',m:'wallpush'}],
   Shoulders: [{n:'Arm circles',d:'10 forwards, 10 back',m:'armcircle'},
-              {n:'Band pull-apart',d:'1 × 15',m:'pullapart'}],
-  Arms:      [{n:'Light curl and pushdown',d:'1 × 15 each, almost no weight',m:'curl'}],
-  Legs:      [{n:'Bodyweight squat',d:'1 × 10, slow',m:'squat'},
+              {n:'Wall slides',d:'1 \u00d7 10, ribs down',m:'wallslide'},
+              {n:'Band pull-apart',d:'1 \u00d7 15',m:'pullapart'}],
+  Arms:      [{n:'Light curl and pushdown',d:'1 \u00d7 15 each, almost no weight',m:'curl'}],
+  Legs:      [{n:'Ankle rocks',d:'10 each leg, knee over toes',m:'ankle'},
+              {n:'90/90 hip switch',d:'8 each side',m:'hip90'},
+              {n:'Bodyweight squat',d:'1 \u00d7 10, slow',m:'squat'},
               {n:'Leg swings',d:'10 each leg',m:'legswing'}],
-  Glutes:    [{n:'Glute bridge',d:'1 × 12',m:'bridge'},
+  Glutes:    [{n:'Glute bridge',d:'1 \u00d7 12, pause at the top',m:'bridge'},
+              {n:'Banded side steps',d:'10 each way',m:'abduction'},
               {n:'Leg swings',d:'10 each leg',m:'legswing'}],
-  Hamstrings:[{n:'Glute bridge',d:'1 × 12',m:'bridge'},
-              {n:'Hip hinge, no weight',d:'1 × 10, hands on hips',m:'hinge'}],
+  Hamstrings:[{n:'Glute bridge',d:'1 \u00d7 12, pause at the top',m:'bridge'},
+              {n:'Hip hinge, no weight',d:'1 \u00d7 10, hands on hips',m:'hinge'},
+              {n:'Leg swings',d:'10 each leg',m:'legswing'}],
   Core:      [{n:'Cat-cow',d:'8 slow rounds',m:'catcow'},
-              {n:'Dead bug',d:'6 each side',m:'core'}]
+              {n:'Dead bug',d:'6 each side',m:'core'},
+              {n:'Bird dog',d:'6 each side',m:'core'}]
 };
 
+/* After a session: static holds, which is where they belong. */
 var STRETCH = {
   Back:      [{n:'Child\u2019s pose',d:'40 sec',m:'childpose'},
-              {n:'Seated spinal twist',d:'30 sec each side',m:'twist'}],
-  Chest:     [{n:'Doorway chest stretch',d:'30 sec each arm',m:'doorchest'}],
+              {n:'Seated spinal twist',d:'30 sec each side, no forcing',m:'twist'}],
+  Chest:     [{n:'Doorway chest stretch',d:'30 sec each arm',m:'doorchest'},
+              {n:'Cross-body shoulder stretch',d:'30 sec each arm',m:'crossbody'}],
   Shoulders: [{n:'Doorway chest stretch',d:'30 sec each arm',m:'doorchest'},
+              {n:'Cross-body shoulder stretch',d:'30 sec each arm',m:'crossbody'},
               {n:'Overhead triceps reach',d:'30 sec each arm',m:'tri'}],
-  Arms:      [{n:'Overhead triceps reach',d:'30 sec each arm',m:'tri'}],
-  Legs:      [{n:'Quad stretch',d:'30 sec each leg',m:'quadstretch'},
+  Arms:      [{n:'Overhead triceps reach',d:'30 sec each arm',m:'tri'},
+              {n:'Forearm and wrist stretch',d:'20 sec each way',m:'forearm'}],
+  Legs:      [{n:'Kneeling hip flexor stretch',d:'40 sec each side, glute squeezed',m:'hipflexor'},
+              {n:'Quad stretch',d:'30 sec each leg',m:'quadstretch'},
               {n:'Calf stretch',d:'30 sec each leg',m:'calfstretch'}],
-  Glutes:    [{n:'Figure-four glute stretch',d:'40 sec each side',m:'figurefour'}],
-  Hamstrings:[{n:'Hamstring stretch',d:'40 sec each leg',m:'hamstretch'},
-              {n:'Figure-four glute stretch',d:'40 sec each side',m:'figurefour'}],
+  Glutes:    [{n:'Figure-four glute stretch',d:'40 sec each side, lying down',m:'figurefour'},
+              {n:'Kneeling hip flexor stretch',d:'40 sec each side, glute squeezed',m:'hipflexor'}],
+  /* Lying on your back with a strap, NOT a standing toe touch: a toe touch is
+     loaded lumbar flexion with the whole upper body as the load, which is the
+     one shape this programme avoids everywhere else. */
+  Hamstrings:[{n:'Lying hamstring stretch',d:'40 sec each leg, strap or towel, back flat',m:'hamstretch'},
+              {n:'Figure-four glute stretch',d:'40 sec each side, lying down',m:'figurefour'}],
   Core:      [{n:'Knees to chest',d:'30 sec',m:'kneechest'},
+              {n:'Child\u2019s pose',d:'40 sec',m:'childpose'},
               {n:'Cat-cow',d:'8 slow rounds',m:'catcow'}]
 };
 
@@ -2179,20 +2232,49 @@ function dedupeDrills(list){
   return out;
 }
 
+/* What a session type implies, for a warm-up built before anything is logged. */
+var REGIONS_BY_DAY = {
+  Pull:   ['Back','Arms'],
+  Push:   ['Chest','Shoulders','Arms'],
+  Legs:   ['Legs','Glutes','Hamstrings'],
+  Core:   ['Core'],
+  Cardio: ['Legs','Core'],
+  Other:  []
+};
+
+/* A warm-up is the first thing she does, which is exactly when the app knows
+   least: regionsWorked reads what has already been logged, so warming up in
+   the right order used to earn a generic warm-up and a full session logged
+   first earned a good one. Backwards. If nothing is logged yet, go by the
+   session type she has chosen, then by what the planner says today should be. */
+function regionsForWarmup(sess){
+  var worked = regionsWorked(sess);
+  if(worked.length) return worked;
+  var byType = REGIONS_BY_DAY[dayOfFocus(sess.type || '')] || [];
+  if(byType.length) return byType;
+  try { return REGIONS_BY_DAY[dayOfFocus(pickFocus() || '')] || []; }
+  catch(e){ return []; }
+}
+
 function warmupFor(sess){
-  var out = [{n:'Incline walk', d:'5 min at 2.2\u20132.4 mph \u2014 warm, not tired', m:'walk'}];
-  regionsWorked(sess).forEach(function(r){
+  /* Her lower back gets primed whatever else is on, and it goes second rather
+     than last: a leg day generates ten candidate drills and the trim to six
+     was dropping it \u2014 off exactly the day, full of hinges and squats, where
+     it matters most. Walk, then spine, then the specific work. */
+  var out = [{n:'Incline walk', d:'5 min at 2.2\u20132.4 mph \u2014 warm, not tired', m:'walk'},
+             {n:'Cat-cow', d:'8 slow rounds', m:'catcow'}];
+  regionsForWarmup(sess).forEach(function(r){
     (WARMUP[r]||[]).forEach(function(x){ out.push(x); });
   });
-  if(out.length === 1){
+  if(out.length === 2){
     out.push({n:'Light first set', d:'1 \u00d7 12 at half your working weight', m:'vpull'});
   }
-  return dedupeDrills(out).slice(0,5);
+  return dedupeDrills(out).slice(0,6);
 }
 
 function stretchFor(sess){
   var out = [];
-  regionsWorked(sess).forEach(function(r){
+  regionsForWarmup(sess).forEach(function(r){
     (STRETCH[r]||[]).forEach(function(x){ out.push(x); });
   });
   return dedupeDrills(out).slice(0,5);
@@ -3290,6 +3372,72 @@ function countsAsReps(it){
   return unitOf(it) === 'reps' && it.kind !== 'hold';
 }
 
+/* A ramp set before a main lift, and only before a main lift.
+   One submaximal set rehearses the pattern and, more to the point for her, is
+   where she finds out her back is fine today — before she is under a working
+   load. Before a lateral raise it is busywork that eats the hour, so isolation
+   work does not get one.
+   What it is NOT is a pyramid. She described building 50% → 80% → heavier
+   across the working sets; done with volume and intensity matched, pyramids
+   and straight sets come out the same for strength and size, so that structure
+   buys nothing on its own. It would also cut against her actual problem, which
+   is loads drifting light and reps running past 15. Ramp, then straight sets
+   at a weight that is genuinely hard.
+   The movement decides this, not the slot it landed in: a leg press is a loaded
+   compound whether designSession put it first or fifth, and a seated leg curl
+   does not need a feel-out set just because it got a main slot that day. */
+var RAMP_MIN_DROP = 10;   /* lb */
+function rampFor(name, workingLoad, unit){
+  if(!workingLoad || workingLoad <= 0) return null;
+  if(unit && unit !== 'reps') return null;
+  if(isAssisted(name)) return null;
+  if(roleOf(name) !== 'main') return null;
+  var eq = guessEquip(name, workingLoad);
+  var step = increment(eq);
+  var bar = barWeightFor(eq);
+  var light = Math.round((workingLoad * 0.5) / step) * step;
+  if(bar && light < bar) light = bar;
+  if(light >= workingLoad) return null;
+  /* If the light set is not meaningfully lighter, her body cannot tell the two
+     apart and the set reports nothing. A 5 lb goblet squat has no useful ramp:
+     the working set IS the feel-out set. */
+  if(workingLoad - light < RAMP_MIN_DROP) return null;
+  var spinal = /hinge|squat|lunge|legpress/.test(String(moveKey(name) || ''));
+  return {
+    load: light,
+    reps: 8,
+    text: '1 \u00d7 8 at ' + light + ' lb first',
+    why: spinal
+      ? 'one light set before you load it \u2014 it is how you find out your back is fine today'
+      : 'one light set to groove the movement before the working weight'
+  };
+}
+
+/* ============ warm-up sets ============ */
+/* A ramp set is not a working set. She already does them — 39% of her entries
+   start lighter than the top set and 35% have the classic shape, lightest load
+   with the most reps — but with nothing to mark them, every one was counted in
+   her set totals, her volume and her muscle balance. About 10% of her sets and
+   6% of her volume is ramp work being counted as training.
+   Marked sets stay fully visible; they just stop being counted as work. */
+function isWarmSet(it, i){
+  return !!(it && it.warm && it.warm[i]);
+}
+function toggleWarmSet(it, i){
+  if(!it.warm) it.warm = (it.sets||[]).map(function(){ return false; });
+  while(it.warm.length < (it.sets||[]).length) it.warm.push(false);
+  it.warm[i] = !it.warm[i];
+  return it.warm[i];
+}
+/* the indexes of the sets that actually count */
+function workingIdx(it){
+  var out = [];
+  (it.sets||[]).forEach(function(r, i){
+    if(+r > 0 && !isWarmSet(it, i)) out.push(i);
+  });
+  return out;
+}
+
 /* ============ effort per set ============ */
 /* Stored as reps in reserve — how many more she could have done — because that
    is a question with a factual answer, where "how hard was that out of ten" is
@@ -3333,7 +3481,9 @@ function lastRir(it){
   if(!it || !it.rir) return null;
   var found = null;
   (it.sets||[]).forEach(function(r,i){
-    if(+r > 0 && rirAt(it,i) !== null) found = rirAt(it,i);
+    /* a ramp set is meant to feel easy, so its rating says nothing about
+       whether the working weight was right */
+    if(+r > 0 && !isWarmSet(it, i) && rirAt(it,i) !== null) found = rirAt(it,i);
   });
   return found;
 }
@@ -3878,7 +4028,9 @@ function groupTally(days){
       var g = GROUP_OF[moveKey(it.name)];
       if(!g || g === 'Cardio') return;
       var counted = 0;
-      (it.sets||[]).forEach(function(r){ if(+r>0){ out[g]++; counted++; } });
+      (it.sets||[]).forEach(function(r, i){
+        if(+r>0 && !isWarmSet(it, i)){ out[g]++; counted++; }
+      });
       /* A session with her trainer often comes back with the exercises written
          down but not the rep counts. Those sets happened; requiring reps > 0
          made the app blind to exactly the sessions it most needs to see, so a
@@ -4762,7 +4914,8 @@ function designSession(opts){
     var p = prescribe(x.n, mode);
     return {
       name:x.n, sets:setCount, reps:x.reps, load:p.load, eq:p.eq || guessEquip(x.n, 0),
-      ps:p.ps, why:p.why, note:x.note, ss:x.ss, role:x.role, bar:p.bar || 0
+      ps:p.ps, why:p.why, note:x.note, ss:x.ss, role:x.role, bar:p.bar || 0,
+      ramp:rampFor(x.n, p.load, null)
     };
   });
 
@@ -5194,12 +5347,19 @@ function renderLog(){
 
   /* the banner takes the colour of the day, so the top of the screen says
      what kind of session this is before she has read a word of it */
-  var headTint = s.type ? dayTint(dayOfFocus(s.type)) : '';
+  /* Always a day class, never a bare "tinted": without one the custom
+     properties are undefined, the background collapses to transparent and the
+     text keeps inheriting cream — which is exactly what an untyped day looked
+     like, and most of her days are untyped. */
+  var headTint = dayTint(dayOfFocus(s.type || ''));
   h += '<div class="session-head tinted '+headTint+'"><div class="sh-top"><select data-act="type">'
     + '<option value="">— session type —</option>';
   TYPES.forEach(function(t){ h += '<option'+(s.type===t?' selected':'')+'>'+esc(t)+'</option>'; });
   h += '</select><div class="sh-stats">'
-    + '<span><b>'+st.sets+'</b> <u id="setword">set'+(st.sets===1?'':'s')+'</u></span>'
+    + '<span><b>'+st.sets+'</b> <u id="setword">set'+(st.sets===1?'':'s')+'</u>'
+    /* Without this the banner reads "2 sets" under three visible sets and looks
+       broken. Say where the missing one went. */
+    + (st.warmSets ? '<i class="warmtag">+'+st.warmSets+' warm</i>' : '') + '</span>'
     + '<span><b>'+st.reps+'</b> reps</span>'
     + '<span><b>'+(st.vol?st.vol.toLocaleString():'—')+'</b> lb</span>'
     + '</div></div><div class="stackbar">'+plates+'</div></div>';
@@ -5287,6 +5447,12 @@ function renderLog(){
     h += '<div class="empty"><strong>Nothing logged yet</strong>Add an exercise below, copy your last session, '
       + 'or load a day from the Plan tab.</div>'
       + '<button class="btn btn-ghost btn-wide" data-act="copylast" style="margin-bottom:10px">Copy my last session</button>';
+  }
+
+  /* at the top, where a warm-up actually happens */
+  if(s.mode !== 'rest' && !s.items.some(function(it){ return it.kind === 'prep'; })){
+    h += '<div style="margin:2px 0 10px">'
+      + '<button class="addmob" data-act="addwarm">+ Add warm up for this session</button></div>';
   }
 
   var lastKind = null;
@@ -5476,7 +5642,15 @@ function renderLog(){
       h += '<div class="sets">';
       (it.sets||[]).forEach(function(r, si){
         var ud = unitDef(unitOf(it));
-        h += '<div class="setchip"><em>'+(ud.k==='reps'?'SET ':ud.chip+' ')+(si+1)+'</em>'
+        /* the set label was inert: it becomes the warm-up toggle, so marking a
+           ramp set costs no extra space on an already crowded chip */
+        var warmed = isWarmSet(it, si);
+        h += '<div class="setchip'+(warmed?' warmset':'')+'">'
+          + '<button class="setlbl'+(warmed?' on':'')+'" data-act="warmset" data-id="'+it.id+'" data-i="'+si+'" '
+          + 'title="'+(warmed?'Counted as a warm-up set \u2014 tap to make it a working set'
+                             :'Tap to mark this a warm-up set')+'" '
+          + 'aria-pressed="'+warmed+'" aria-label="Set '+(si+1)+(warmed?', warm-up set':', working set')+'">'
+          + (warmed ? 'WARM' : (ud.k==='reps'?'SET ':ud.chip+' ')+(si+1)) + '</button>'
           + '<input inputmode="numeric" placeholder="'+esc(ud.one)+'" value="'+(r?r:'')+'" data-act="set" data-id="'+it.id+'" data-i="'+si+'" aria-label="Set '+(si+1)+' '+esc(ud.label)+'">'
           + (it.kind==='hold' ? '' :
              '<input class="setload" inputmode="decimal" placeholder="BW" value="'+(loadAt(it,si)||'')+'" data-act="load" data-id="'+it.id+'" data-i="'+si+'" aria-label="Set '+(si+1)+' load in pounds">')
@@ -5561,15 +5735,16 @@ function renderLog(){
     }
   }
 
+  /* Stretches belong after the session, so that button stays down here. The
+     warm-up one has moved above the workout list — it was sitting below every
+     exercise and all its history, which made the thing she does first the last
+     thing on the page. */
   if(s.mode !== 'rest'){
-    var hasPrep = s.items.some(function(it){ return it.kind === 'prep'; });
     var hasCool = s.items.some(function(it){ return it.kind === 'cool'; });
     var lifts = s.items.filter(function(it){ return it.kind !== 'prep' && it.kind !== 'cool'; }).length;
-    if(!hasPrep || (!hasCool && lifts)){
-      h += '<div style="display:flex;gap:8px;margin-top:12px">';
-      if(!hasPrep) h += '<button class="addmob" data-act="addwarm">+ Add warm up</button>';
-      if(!hasCool && lifts) h += '<button class="addmob" data-act="addcool">+ Add stretches</button>';
-      h += '</div>';
+    if(!hasCool && lifts){
+      h += '<div style="display:flex;gap:8px;margin-top:12px">'
+        + '<button class="addmob" data-act="addcool">+ Add stretches to finish</button></div>';
     }
   }
 
@@ -6164,6 +6339,16 @@ function renderPlan(){
       + '</div></div></div>';
 
     var lastZone = '';
+    /* The ramp reason is said once. If any ramped movement loads her spine, that
+       is the one that carries it — it is the reason that matters most to her. */
+    var rampSaid = false;
+    var whyAt = -1;
+    r.blocks.forEach(function(b, i){
+      if(!b.ramp) return;
+      if(whyAt === -1) whyAt = i;
+      if(/back is fine today/.test(b.ramp.why || '') && !/back is fine today/.test(
+          (r.blocks[whyAt].ramp || {}).why || '')) whyAt = i;
+    });
     r.blocks.forEach(function(b, i){
       var dose = b.dose ? b.dose
         : (b.sets + ' \u00d7 ' + b.reps
@@ -6192,6 +6377,13 @@ function renderPlan(){
         + '<button class="rxswap" data-act="rxswap" data-i="'+i+'" '
         + 'aria-label="Swap '+esc(b.name)+' for something else" title="Swap this one">&#8646;</button>'
         + '</div>';
+      if(b.ramp){
+        /* The reason is the same every time, so it earns its space once per
+           plan. After that the weight alone is the whole message. */
+        h += '<div class="ramprow">' + esc(b.ramp.text)
+          + (i === whyAt ? ' \u2014 ' + esc(b.ramp.why) : '') + '</div>';
+        rampSaid = true;
+      }
       if(rxSwapAt === i){
         h += swapPickerHtml(b, i);
       }
@@ -6425,6 +6617,13 @@ view.addEventListener('click', function(e){
   else if(a==='holdstop'){ stopHold(false); }
   else if(a==='ps'){ var ip=find(s,b.dataset.id); ip.ps = !ip.ps; save(); render(); }
   else if(a==='barsopen'){ barsOpen = !barsOpen; render(); }
+  else if(a==='warmset'){
+    var iw = find(s, b.dataset.id);
+    if(!iw) return;
+    var now = toggleWarmSet(iw, +b.dataset.i);
+    save(); render();
+    toast(now ? 'Warm-up set \u2014 not counted as work' : 'Counted as a working set');
+  }
   else if(a==='histmore'){
     var hid2 = b.dataset.id;
     if(histOpen[hid2]) delete histOpen[hid2]; else histOpen[hid2] = 1;
