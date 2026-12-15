@@ -1226,7 +1226,8 @@ function rxRebuild(){
 var histOpen = {}, libGroup = '';
 var saveTimer = null;
 
-var TYPES = ['Pull','Push','Legs — quad','Legs — hamstring/glute','Upper','Full body','Cardio & core','Cardio only','Rest'];
+var TYPES = ['Upper — chest & back','Upper — shoulders & lats','Legs — quad','Legs — hamstring/glute',
+             'Upper','Full body','Cardio & core','Cardio only','Pull','Push','Rest'];
 
 var LIBRARY = [
 /* back */ 'Lat pull down','Wide grip lat pull down','Close grip lat pull down','Assisted pull up','Pull up','Chin up',
@@ -2290,6 +2291,154 @@ function regionsWorked(sess){
   return keys.filter(function(r){ return reg[r] >= top*0.3; }).slice(0,3);
 }
 
+/* ============ which half of a region a session leaned on ============ */
+/* Her trainer has moved to an upper/lower split, and the point of it is even
+   coverage. That only works if consecutive sessions in the same region lean
+   opposite ways — and for her lower days it is not just about balance: a quad
+   day and a hinge day spread spinal loading across two sessions, where two
+   hinge days in a row concentrate it. So the planner alternates.
+   The emphasis is read from the movements actually performed, never from the
+   label, because two of her five days are her trainer's and she does not
+   choose or always name what happens in them. */
+var EMPHASIS_KEYS = {
+  lower: {
+    knee:      ['squat','legpress','legext','lunge','calf'],
+    posterior: ['hinge','legcurl','abduction']
+  },
+  upper: {
+    /* horizontal: pressing and rowing in front of her — chest and mid-back.
+       vertical: overhead and pulldown — shoulders and lats. */
+    horizontal: ['hpress','fly','hpull','pushup'],
+    vertical:   ['vpress','vpull','raise']
+  }
+};
+var EMPHASIS_LABEL = {
+  knee:'quad', posterior:'hamstring/glute',
+  horizontal:'chest & back', vertical:'shoulders & lats'
+};
+
+/* The counting ignores warm-up sets: a light set to find out her back is fine
+   is not the session's emphasis. */
+function emphasisTally(sess, region){
+  var map = EMPHASIS_KEYS[region];
+  if(!map || !sess) return null;
+  var out = {}, any = 0;
+  Object.keys(map).forEach(function(side){ out[side] = 0; });
+  (sess.items || []).forEach(function(it){
+    if(!it || it.kind === 'cardio') return;
+    var done = 0;
+    (it.sets || []).forEach(function(r, i){
+      if(+r > 0 && !isWarmSet(it, i)) done++;
+    });
+    /* a trainer session often has no reps written down at all; the exercise
+       still happened, so it counts for one */
+    if(!done && (it.sets || []).length) done = 1;
+    if(!done) return;
+    patternsOf(it.name).forEach(function(k){
+      Object.keys(map).forEach(function(side){
+        if(map[side].indexOf(k) > -1){ out[side] += done; any += done; }
+      });
+    });
+  });
+  return any ? out : null;
+}
+
+function emphasisOf(sess, region){
+  var t = emphasisTally(sess, region);
+  if(!t) return null;
+  var sides = Object.keys(t).sort(function(a,b){ return t[b] - t[a]; });
+  if(t[sides[0]] === t[sides[1]]) return null;         /* genuinely balanced */
+  /* a bare majority is not a lean — it has to be clearly one-sided */
+  if(t[sides[0]] < t[sides[1]] * 1.5) return null;
+  return sides[0];
+}
+
+/* The most recent session that worked this region at all, and which way it
+   leaned. Looks past days that did not touch the region. */
+/* Did this session really train the region, or just touch it? One back
+   extension tacked onto a pull day is posterior work, but it is not a lower
+   session and must not get a vote on what the next lower day looks like. */
+function regionShare(sess, region){
+  var t = emphasisTally(sess, region);
+  if(!t) return 0;
+  var mine = Object.keys(t).reduce(function(a, s){ return a + t[s]; }, 0);
+  var all = 0;
+  (sess.items || []).forEach(function(it){
+    if(!it || it.kind === 'cardio') return;
+    var done = 0;
+    (it.sets || []).forEach(function(r, i){ if(+r > 0 && !isWarmSet(it, i)) done++; });
+    if(!done && (it.sets || []).length) done = 1;
+    all += done;
+  });
+  return all ? mine / all : 0;
+}
+function trainedRegion(sess, region){
+  var t = emphasisTally(sess, region);
+  if(!t) return false;
+  var total = Object.keys(t).reduce(function(a, s){ return a + t[s]; }, 0);
+  return total >= 4 && regionShare(sess, region) >= 0.34;
+}
+
+function lastEmphasis(region, beforeKey){
+  var cut = beforeKey || todayKey();
+  var keys = Object.keys(state.sessions || {}).filter(function(k){
+    return isKey(k) && k < cut && (state.sessions[k].items || []).length;
+  }).sort().reverse();
+  for(var i = 0; i < keys.length; i++){
+    if(!trainedRegion(state.sessions[keys[i]], region)) continue;
+    return { key: keys[i], side: emphasisOf(state.sessions[keys[i]], region),
+             tally: emphasisTally(state.sessions[keys[i]], region),
+             days: daysSince(keys[i]) };
+  }
+  return null;
+}
+
+/* The last session in this region that leaned clearly one way. A balanced day
+   is not a direction to alternate away from, so keep looking past it. */
+function lastClearEmphasis(region, beforeKey){
+  var cut = beforeKey || todayKey();
+  var keys = Object.keys(state.sessions || {}).filter(function(k){
+    return isKey(k) && k < cut && (state.sessions[k].items || []).length;
+  }).sort().reverse();
+  for(var i = 0; i < keys.length && i < 40; i++){
+    var s = state.sessions[keys[i]];
+    if(!trainedRegion(s, region)) continue;
+    var side = emphasisOf(s, region);
+    if(side) return { key: keys[i], side: side, days: daysSince(keys[i]) };
+  }
+  return null;
+}
+
+/* The emphasis this region is due: the opposite of last time. If last time was
+   balanced, or there is no history, fall back to whichever side has had less
+   work across the recent block so the two stay level over the month. */
+function dueEmphasis(region, beforeKey){
+  var sides = Object.keys(EMPHASIS_KEYS[region] || {});
+  if(!sides.length) return null;
+  /* alternate away from the last session that actually leaned somewhere */
+  var clear = lastClearEmphasis(region, beforeKey);
+  if(clear) return sides.filter(function(s){ return s !== clear.side; })[0] || sides[0];
+
+  /* nothing has leaned either way: level the two up over the longest window
+     that has anything in it, rather than always picking the same one */
+  var cut = beforeKey || todayKey();
+  var keys = Object.keys(state.sessions || {}).filter(function(k){
+    return isKey(k) && k < cut; });
+  for(var w = 0; w < 4; w++){
+    var span = [28, 56, 120, 99999][w], totals = {}, any = 0;
+    sides.forEach(function(s){ totals[s] = 0; });
+    keys.forEach(function(k){
+      if(daysSince(k) > span) return;
+      var t = emphasisTally(state.sessions[k], region);
+      if(t) sides.forEach(function(s){ totals[s] += t[s]; any += t[s]; });
+    });
+    if(!any) continue;
+    var ranked = sides.slice().sort(function(a, b){ return totals[a] - totals[b]; });
+    if(totals[ranked[0]] !== totals[ranked[1]]) return ranked[0];
+  }
+  return sides[0];
+}
+
 function mobilityItems(list, kind){
   return list.map(function(x){
     return { id:uid(), name:x.n, detail:x.d, move:x.m, kind:kind, done:false };
@@ -2306,6 +2455,8 @@ function dedupeDrills(list){
 var REGIONS_BY_DAY = {
   Pull:   ['Back','Arms'],
   Push:   ['Chest','Shoulders','Arms'],
+  /* an upper day is both, so the warm-up has to open all of it */
+  Upper:  ['Chest','Back','Shoulders','Arms'],
   Legs:   ['Legs','Glutes','Hamstrings'],
   Core:   ['Core'],
   Cardio: ['Legs','Core'],
@@ -2731,16 +2882,57 @@ function fitsFocus(name, focus){
    enter a full-body plan — and full body is exactly the shape her trainer
    works in, so those were the plans most in need of her own movements. */
 var DAY_TO_FOCUS = {
-  'Pull':['Pull','Full body'],
-  'Push':['Push','Full body'],
+  'Pull':['Pull','Full body','Upper — chest & back','Upper — shoulders & lats'],
+  'Push':['Push','Full body','Upper — chest & back','Upper — shoulders & lats'],
   'Legs':['Legs — quad','Legs — hamstring/glute','Full body'],
   'Core':['Cardio & core','Full body'],
   'Cardio':['Cardio & core']
 };
 
 /* the pool the planner actually draws from */
+/* ============ the upper/lower vocabulary ============ */
+/* Her trainer runs one upper and one lower day, so her own days are easier to
+   place when they use the same words. An upper day is not a push day or a pull
+   day — it is both, every time, which is also the only structure that stops
+   pressing quietly crowding out pulling the way it did in August. The two
+   upper days differ by angle: one leads with pressing and rowing in front of
+   her, the other with overhead and pulldown work. Both still cover chest,
+   back, shoulders and arms. */
+var UPPER_FOCUS = {
+  'Upper — chest & back':    'horizontal',
+  'Upper — shoulders & lats':'vertical'
+};
+var LOWER_FOCUS = {
+  'Legs — quad':             'knee',
+  'Legs — hamstring/glute':  'posterior'
+};
+function regionOfFocus(f){
+  if(UPPER_FOCUS[f]) return 'upper';
+  if(LOWER_FOCUS[f]) return 'lower';
+  return null;
+}
+function emphasisOfFocus(f){ return UPPER_FOCUS[f] || LOWER_FOCUS[f] || null; }
+function focusForEmphasis(region, side){
+  var map = region === 'upper' ? UPPER_FOCUS : LOWER_FOCUS;
+  return Object.keys(map).filter(function(f){ return map[f] === side; })[0] || null;
+}
+
 function poolFor(focus){
-  var base = (POOLS[focus] || POOLS['Full body'] || []).slice();
+  /* The upper days share one pool — everything she presses and pulls — and
+     differ only in which angle leads. Keeping it derived rather than copied
+     means an exercise added to Push shows up on both upper days. */
+  var seeded = POOLS[focus];
+  if(!seeded && UPPER_FOCUS[focus]){
+    seeded = (POOLS['Push'] || []).concat(POOLS['Pull'] || []);
+    var dedup = {}, once = [];
+    seeded.forEach(function(x){
+      var k = String(x.n).toLowerCase();
+      if(dedup[k]) return;
+      dedup[k] = 1; once.push(x);
+    });
+    seeded = once;
+  }
+  var base = (seeded || POOLS['Full body'] || []).slice();
   var have = {};
   base.forEach(function(x){ have[String(x.n).toLowerCase()] = 1; });
 
@@ -2768,6 +2960,14 @@ function poolFor(focus){
      and so never got programmed. A movement she has done four times recently
      should outrank a curated one she has never touched. Curated entries keep a
      small seed bonus so patterns she has not tried yet still surface. */
+  /* On a focus with an emphasis, the movements of that angle lead. They are
+     not the only ones in the session — the other angle still appears as
+     accessory work, which is what keeps every muscle group covered on both
+     days — they just get first call on the main slots. */
+  var side = emphasisOfFocus(focus);
+  var region = regionOfFocus(focus);
+  var lead = (side && region && EMPHASIS_KEYS[region]) ? EMPHASIS_KEYS[region][side] : null;
+
   base.forEach(function(x){
     var n = timesLogged(x.n);
     var since = daysSinceExercise(x.n);
@@ -2775,6 +2975,7 @@ function poolFor(focus){
             + (since !== null && since <= 30 ? 4 : (since !== null && since <= 60 ? 2 : 0))
             + (x.mine ? 0 : 2)
             + (trainerTaught(x.n) ? 3 : 0);
+    if(lead && patternsOf(x.n).some(function(k){ return lead.indexOf(k) > -1; })) x.score += 9;
   });
   base.sort(function(a, b){ return b.score - a.score; });
   return base;
@@ -4242,6 +4443,10 @@ var POOLS = {
 var FOCUS_GROUPS = {
   'Cardio & core':['Core'],
   'Pull':['Back','Arms'], 'Push':['Chest','Shoulders','Arms'],
+  /* both upper days touch all four; the balance check should see them as the
+     whole upper body, not as a push day or a pull day */
+  'Upper — chest & back':    ['Chest','Back','Shoulders','Arms'],
+  'Upper — shoulders & lats':['Shoulders','Back','Chest','Arms'],
   'Legs — quad':['Legs'], 'Legs — hamstring/glute':['Glutes & hams'],
   'Full body':['Back','Chest','Legs']
 };
@@ -4401,10 +4606,14 @@ function pickFocus(){
   /* cardio has to earn its slot: rested, under quota, and with lifting in between */
   var cardioAllowed = !lastWasCardio && !lastWasCore && cardioRest >= 2 && cardioThisWeek < 2
                       && (strengthSinceCardio >= 1 || !lastCardio);
-  var cardioWanted = cardioAllowed && (
+  /* One of these a week, two if the week is full. The requirement that she has
+     already lifted this week matters: without it the "three sessions since the
+     last cardio day" clause opened every week after a break with a walk, which
+     is not how she wants to come back. */
+  var cardioWanted = cardioAllowed && strengthThisWeek >= 1 && (
        (strengthThisWeek >= 2 && cardioThisWeek === 0)
     || (strengthThisWeek >= 3 && cardioThisWeek < 2)
-    || strengthSinceCardio >= 3
+    || (strengthSinceCardio >= 3 && cardioThisWeek < 2)
   );
   if(cardioWanted) return 'Cardio & core';
 
@@ -4415,7 +4624,7 @@ function pickFocus(){
   var lastGap = lastStrength ? daysSince(lastStrength) : 99;
 
   var tally = groupTally(10), scored = [];
-  Object.keys(POOLS).forEach(function(f){
+  candidateFocuses().forEach(function(f){
     if(f === 'Full body' || f === 'Cardio & core') return;
     var groups = FOCUS_GROUPS[f];
     if(!groups) return;
@@ -4424,17 +4633,56 @@ function pickFocus(){
     var sameFamily = (lastGap < 2 && familiesClash(familyOf(f), lastFamily));
     scored.push({ f:f, vol:vol, rest:rest, ready: rest >= 2 && !sameFamily });
   });
+
+  /* Alternation beats the volume tally. Two sessions in a region should lean
+     opposite ways, and for her lower days that is a back decision rather than
+     a balance one: two hinge-led days in a row concentrate spinal loading in a
+     way the old quad / hamstring split never did. So whichever region comes
+     up, the side is the one that is due — read from the movements she actually
+     performed last time, including on her trainer's days. */
+  scored.forEach(function(x){
+    var region = regionOfFocus(x.f);
+    if(!region) return;
+    x.region = region;
+    x.due = (emphasisOfFocus(x.f) === dueEmphasis(region));
+  });
   if(!scored.length) return cardioAllowed ? 'Cardio & core' : 'Full body';
 
   var ready = scored.filter(function(x){ return x.ready; });
   if(ready.length){
-    ready.sort(function(a,b){ return a.vol - b.vol || b.rest - a.rest; });
-    return ready[0].f;
+    /* least-trained region first, then the side of it that is due */
+    ready.sort(function(a,b){
+      return a.vol - b.vol || (b.due?1:0) - (a.due?1:0) || b.rest - a.rest;
+    });
+    var winner = ready[0];
+    if(winner.region && !winner.due){
+      var swap = ready.filter(function(x){ return x.region === winner.region && x.due; })[0];
+      if(swap) return swap.f;
+    }
+    return winner.f;
   }
   /* nothing has had its 48 hours — cardio if it is available, otherwise the most rested */
   if(cardioAllowed) return 'Cardio & core';
-  scored.sort(function(a,b){ return b.rest - a.rest || a.vol - b.vol; });
+  scored.sort(function(a,b){ return b.rest - a.rest || (b.due?1:0) - (a.due?1:0) || a.vol - b.vol; });
   return scored[0].f;
+}
+
+/* Which day types the planner is allowed to propose. Her trainer has moved to
+   upper/lower, so that is the default; push/pull stays selectable by hand and
+   every old session keeps its label, because her history is matched on it. */
+function splitMode(){
+  return (state.prefs && state.prefs.split) || 'upperlower';
+}
+function candidateFocuses(){
+  var all = Object.keys(POOLS).concat(Object.keys(UPPER_FOCUS));
+  var seen = {}, out = [];
+  all.forEach(function(f){ if(!seen[f]){ seen[f] = 1; out.push(f); } });
+  var upperLower = splitMode() === 'upperlower';
+  return out.filter(function(f){
+    if(f === 'Pull' || f === 'Push') return !upperLower;
+    if(UPPER_FOCUS[f]) return upperLower;
+    return true;
+  });
 }
 
 /* rounding to what the gym actually offers */
@@ -4672,9 +4920,17 @@ function designCardioDay(opts, mode, flags){
   var primary = machines[0];
   var blocks = [], used = 0;
 
-  var target = Math.round((mins - 10) * (mode === 'easy' ? 0.5 : 0.62));
+  /* She asked for 20-25 minutes of walking on these days with core work
+     filling the rest. The old proportional rule gave 31 minutes on a
+     60-minute slot and 15 on a 30-minute one, so neither matched. The walk is
+     now held in that band, and a long session spends the extra time on the
+     finisher further down rather than on a longer first walk. */
+  var WALK_MIN = 20, WALK_MAX = 25;
+  var want = Math.round((mins - 10) * (mode === 'easy' ? 0.5 : 0.62));
+  var target = Math.max(WALK_MIN, Math.min(WALK_MAX, want));
+  if(mins < 40) target = Math.min(target, Math.round(mins * 0.6));
   var ramp = 5;
-  var work = Math.max(10, target - ramp);
+  var work = Math.max(8, target - ramp);
 
   blocks.push({
     name: primary.n, role:'cardio', mins: ramp,
@@ -4694,9 +4950,12 @@ function designCardioDay(opts, mode, flags){
   });
   used = ramp + work;
 
-  /* a second machine only earns a place in a long session, and only as a finisher */
-  if(mins >= 60 && machines[1] && mode !== 'easy'){
-    var fin = Math.min(8, Math.max(5, target - used));
+  /* A second machine only earns a place in a long session, and only as a
+     finisher — and only inside the same 20-25 minute band, because on this
+     day the machine time is capped and the rest of the hour is core work.
+     Without the cap a 60-minute slot came out at 30 minutes of cardio. */
+  if(mins >= 60 && machines[1] && mode !== 'easy' && used < WALK_MAX){
+    var fin = Math.min(8, Math.max(5, target - used), WALK_MAX - used);
     if(fin >= 5){
       blocks.push({
         name: machines[1].n, role:'cardio', mins: fin,
@@ -4998,6 +5257,25 @@ function designSession(opts){
   var mode = opts.mode, mins = opts.minutes;
   var back = recentBack();
   var flags = [];
+
+  /* "Upper" and "Lower" name the region and leave the side to the app: the
+     one that is due, which is the opposite of however the last session in
+     that region actually went. This is the whole point of the split — she
+     picks the half of the body, it keeps the two angles level. */
+  if(focus === 'Upper' || focus === 'Lower'){
+    var region = focus.toLowerCase();
+    var side = dueEmphasis(region);
+    var resolved = focusForEmphasis(region, side);
+    if(resolved){
+      var prev = lastClearEmphasis(region);
+      focus = resolved;
+      flags.push(prev
+        ? 'Last ' + region + ' session leaned ' + (EMPHASIS_LABEL[prev.side] || prev.side)
+          + ', so this one leads with ' + (EMPHASIS_LABEL[side] || side) + '.'
+        : 'No clear lean in your recent ' + region + ' work, so this one starts with '
+          + (EMPHASIS_LABEL[side] || side) + '.');
+    }
+  }
 
   var dstat = deloadStatus();
   if(dstat.due && mode === 'hard'){
@@ -6291,18 +6569,22 @@ function swapPickerHtml(blk, ix){
 
 /* The pastel class for a training day. One place, so the chooser chip and the
    group heading can never drift apart. */
-var DAY_TINT = { 'Pull':'d-pull', 'Push':'d-push', 'Legs':'d-legs',
+var DAY_TINT = { 'Pull':'d-pull', 'Push':'d-push', 'Upper':'d-push', 'Legs':'d-legs',
                  'Core':'d-core', 'Cardio':'d-cardio', 'Other':'d-other' };
 function dayTint(group){ return DAY_TINT[group] || 'd-other'; }
 /* a session label such as "Legs — quad" or "Cardio & core" to its day colour */
 function dayOfFocus(label){
   var n = String(label || '').toLowerCase();
+  /* upper is tested before pull and push, because "Upper — chest & back"
+     contains neither word but "Upper — shoulders & lats" must not be dragged
+     off by some future label that does */
+  if(/^upper/.test(n)) return 'Upper';
   if(/pull/.test(n)) return 'Pull';
   if(/push/.test(n)) return 'Push';
   if(/leg|glute|hamstring|quad|lower/.test(n)) return 'Legs';
   if(/cardio/.test(n)) return 'Cardio';
   if(/core/.test(n)) return 'Core';
-  if(/upper|full body/.test(n)) return 'Push';
+  if(/upper|full body/.test(n)) return 'Upper';
   return 'Other';
 }
 
@@ -6528,9 +6810,22 @@ function renderPlan(){
   h += '<div class="coachbox"><h3>Design my next session</h3>'
     + '<div class="sub">from your history, your time, and your back</div>';
 
+  /* Under the upper/lower split the buttons name a half of the body and the
+     app decides which angle is due. Picking "Legs" used to mean quad every
+     time, so a hamstring day was only ever reachable through "Decide for me". */
+  var focusBtns = splitMode() === 'upperlower'
+    ? [['auto','Decide for me'],['Upper','Upper'],['Lower','Lower'],['Cardio & core','Cardio'],['Full body','Full']]
+    : [['auto','Decide for me'],['Pull','Pull'],['Push','Push'],['Legs \u2014 quad','Legs'],['Cardio & core','Cardio'],['Full body','Full']];
   h += '<div class="ctrl"><div class="clbl">Focus</div><div class="seg">';
-  [['auto','Decide for me'],['Pull','Pull'],['Push','Push'],['Legs \u2014 quad','Legs'],['Cardio & core','Cardio'],['Full body','Full']].forEach(function(o){
+  focusBtns.forEach(function(o){
     h += '<button data-act="rxfocus" data-v="'+esc(o[0])+'" aria-pressed="'+(rxFocus===o[0])+'">'+esc(o[1])+'</button>';
+  });
+  h += '</div></div>';
+
+  /* the split itself, so the change her trainer made is visible and reversible */
+  h += '<div class="ctrl"><div class="clbl">Split</div><div class="seg">';
+  [['upperlower','Upper / Lower'],['pushpull','Push / Pull / Legs']].forEach(function(o){
+    h += '<button data-act="rxsplit" data-v="'+o[0]+'" aria-pressed="'+(splitMode()===o[0])+'">'+esc(o[1])+'</button>';
   });
   h += '</div></div>';
 
@@ -6949,6 +7244,13 @@ view.addEventListener('click', function(e){
      different pool of movements; changing length or effort keeps whatever she
      shuffled to. */
   else if(a==='rxfocus'){ rxFocus = b.dataset.v; rxVariant = 0; rxRebuild(); }
+  else if(a==='rxsplit'){
+    state.prefs = state.prefs || {};
+    state.prefs.split = b.dataset.v;
+    /* a focus from the other split would be left stranded on the button row */
+    rxFocus = 'auto'; rxVariant = 0;
+    save(); rxRebuild();
+  }
   else if(a==='rxmin'){ rxMin = +b.dataset.v; rxRebuild(); }
   else if(a==='rxmode'){ rxMode = b.dataset.v; rxRebuild(); }
   else if(a==='mode'){
